@@ -16,6 +16,9 @@
   (its Payment Term has already been invoiced), and every invoice on the Allocations tab
   is the Customer Invoice of at least one of those Schedule lines. Otherwise the Approve
   step is rejected (see the Flow).
+- **Data:** The **Amount Allocated** to each invoice equals the total of the Lines whose
+  Schedule line has that invoice as its **Customer Invoice**.
+- **Data:** The document's **Journal** is not a Bank or Cash journal.
 - **Access:** User is the active approver named on the document's `approval.template`.
 
 ## Flow
@@ -28,6 +31,11 @@
      Customer Invoice of any Schedule line on this document, an error dialog appears and
      the document stays **Waiting for Approval**. Issue the Payment Term's invoice, or
      allocate to the invoice that Payment Term issued, then Approve again.
+   - If the Amount Allocated to an invoice differs from the total of the Lines invoiced
+     on it, an error dialog appears and the document stays **Waiting for Approval**.
+     Allocate to each invoice exactly that total, then Approve again.
+   - If the Journal is a Bank or Cash journal, an error dialog appears and the document
+     stays **Waiting for Approval**. Use another journal, then Approve again.
 
 ## Post-Condition
 

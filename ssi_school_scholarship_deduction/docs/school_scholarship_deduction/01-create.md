@@ -28,6 +28,7 @@
    - **Date**: Defaults to today's date.
    - On the **Accounting** tab:
      - **Journal** _(required)_: Select the accounting journal this document posts to.
+       Bank and Cash journals cannot be used.
      - **Receivable Account** _(required)_: Select the receivable account this document
        credits. Must be identical to the Receivable Account of every invoice allocated
        below, or opening this document is rejected (see `05-approve`).
@@ -49,7 +50,8 @@
      reference, and defaults this document's own Receivable Account above when it is
      still empty.
    - **Amount Allocated** _(required)_: Enter the amount of this document applied to the
-     selected invoice. Must not exceed Invoice Residual.
+     selected invoice. Must not exceed Invoice Residual, and must equal the total of the
+     Lines whose Schedule line was invoiced on that invoice (see `05-approve`).
    - The sum of every Allocation line's Amount Allocated must equal the sum of the Lines
      tab's Price Subtotal (**Amount Unallocated** must reach zero) before this document
      can be opened — see `05-approve`.

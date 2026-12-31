@@ -43,13 +43,14 @@ class SchoolEnrollmentFeeAnalysis(models.Model):
         ),
     )
     amount_net = fields.Monetary(
-        string="Net Cash",
+        string="Realized Net of Scholarship",
         currency_field="currency_id",
         readonly=True,
         help=(
             "Realized Amount of the linked invoice net of the "
-            "scholarship-settled portion -- the figure fee analysis "
-            "reports should use as actual cash received."
+            "scholarship-settled portion. This is not pure cash: it "
+            "still includes fee waiver deductions and any other credit "
+            "applied to the invoice."
         ),
     )
 

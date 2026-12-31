@@ -1,0 +1,863 @@
+scenarios:
+  - name: "Deduction - Allocation Amount Per Origin Invoice And Journal"
+    steps:
+      # ── Shared fixture chain (suffix AM) ─────────────────────────
+      - step: "Create the grade type"
+        action: "create"
+        model: "school_grade_type"
+        save_as: "am_grade_type"
+        values:
+          name: "AM Grade Type"
+          code: "AMGT"
+
+      - step: "Create the school"
+        action: "create"
+        model: "school"
+        save_as: "am_school"
+        values:
+          name: "AM School"
+          code: "AMSC"
+          grade_type_id: "REC: am_grade_type.id"
+
+      - step: "Create the academic year"
+        action: "create"
+        model: "school_academic_year"
+        save_as: "am_academic_year"
+        values:
+          name: "AM Academic Year"
+          code: "AMAY"
+          date_start: 2026-07-01
+          date_end: 2027-06-30
+
+      - step: "Create the academic term"
+        action: "create"
+        model: "school_academic_term"
+        save_as: "am_academic_term"
+        values:
+          name: "AM Term"
+          code: "AMTM"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          year_id: "REC: am_academic_year.id"
+
+      - step: "Create the grade"
+        action: "create"
+        model: "school_grade"
+        save_as: "am_grade"
+        values:
+          name: "AM Grade"
+          code: "AMGR"
+          type_id: "REC: am_grade_type.id"
+
+      - step: "Create the grade class"
+        action: "create"
+        model: "school_grade_class"
+        save_as: "am_grade_class"
+        values:
+          name: "AM Class"
+          code: "AMCL"
+          school_id: "REC: am_school.id"
+          grade_id: "REC: am_grade.id"
+
+      - step: "Create the student contact"
+        action: "create"
+        model: "res.partner"
+        save_as: "am_contact"
+        values:
+          name: "AM Contact"
+
+      - step: "Create the student"
+        action: "create"
+        model: "school_student"
+        save_as: "am_student"
+        values:
+          name: "AM Student"
+          code: "AMST"
+          contact_id: "REC: am_contact.id"
+          school_id: "REC: am_school.id"
+
+      - step: "Create the enrollment"
+        action: "create"
+        model: "school_enrollment"
+        save_as: "am_enrollment"
+        values:
+          academic_year_id: "REC: am_academic_year.id"
+          academic_term_id: "REC: am_academic_term.id"
+          school_id: "REC: am_school.id"
+          grade_id: "REC: am_grade.id"
+          grade_class_id: "REC: am_grade_class.id"
+          student_id: "REC: am_student.id"
+
+      - step: "Create the analytic account for funding source A"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "am_analytic_a"
+        values:
+          name: "AM Analytic A"
+
+      - step: "Create the analytic account for funding source B"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "am_analytic_b"
+        values:
+          name: "AM Analytic B"
+
+      - step: "Create funding source A"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "am_funding_source_a"
+        values:
+          name: "AM Funding Source A"
+          code: "AMFSA"
+          analytic_account_id: "REC: am_analytic_a.id"
+
+      - step: "Create funding source B"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "am_funding_source_b"
+        values:
+          name: "AM Funding Source B"
+          code: "AMFSB"
+          analytic_account_id: "REC: am_analytic_b.id"
+
+      - step: "Create the product covered by the benefit lines"
+        action: "create"
+        model: "product.product"
+        save_as: "am_product"
+        values:
+          name: "AM Product"
+          type: "service"
+
+      - step: "Create the sale journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "am_journal"
+        values:
+          name: "AM Journal"
+          code: "JAM"
+          type: "sale"
+
+      - step: "Get the account.account.type Income reference"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "account_type_income"
+
+      - step: "Get the account.account.type Receivable reference"
+        action: "ref"
+        xml_id: "account.data_account_type_receivable"
+        save_as: "account_type_receivable"
+
+      - step: "Create the receivable account shared by the invoices and deductions"
+        action: "create"
+        model: "account.account"
+        save_as: "am_receivable_account"
+        values:
+          name: "AM Receivable Account"
+          code: "AMRA"
+          user_type_id: "REC: account_type_receivable.id"
+          reconcile: true
+
+      - step: "Create the discount account the deduction lines post to"
+        action: "create"
+        model: "account.account"
+        save_as: "am_discount_account"
+        values:
+          name: "AM Discount Account"
+          code: "AMDA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create the income account the invoice lines post to"
+        action: "create"
+        model: "account.account"
+        save_as: "am_income_account"
+        values:
+          name: "AM Income Account"
+          code: "AMIA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create the customer invoice type"
+        action: "create"
+        model: "customer_invoice_type"
+        save_as: "am_invoice_type"
+        values:
+          name: "AM Invoice Type"
+          code: "/"
+          journal_id: "REC: am_journal.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+
+      - step: "Create the scholarship type"
+        action: "create"
+        model: "school_scholarship_type"
+        save_as: "am_type"
+        values:
+          name: "AM Type"
+          code: "AMTY"
+          deduction_journal_id: "REC: am_journal.id"
+          discount_account_id: "REC: am_discount_account.id"
+
+      - step: "Create the scholarship program"
+        action: "create"
+        model: "school_scholarship_program"
+        save_as: "am_program"
+        values:
+          name: "AM Program"
+          code: "AMPRG"
+          type_id: "REC: am_type.id"
+          school_id: "REC: am_school.id"
+          academic_year_id: "REC: am_academic_year.id"
+          funding_source_ids:
+            [[6, 0, ["REC: am_funding_source_a.id", "REC: am_funding_source_b.id"]]]
+          deduction_journal_id: "REC: am_journal.id"
+          discount_account_id: "REC: am_discount_account.id"
+          scope_ids:
+            - - 0
+              - 0
+              - scope_basis: "product"
+                product_id: "REC: am_product.id"
+                benefit_type: "fee_reduction"
+                computation: "fixed"
+                percentage: 0.0
+                amount_fixed: 100000.0
+                periodicity: "per_payment_term"
+
+      - step: "Create the bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "am_journal_bank"
+        values:
+          name: "AM Bank Journal"
+          code: "JAB"
+          type: "bank"
+
+      - step: "Create the cash journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "am_journal_cash"
+        values:
+          name: "AM Cash Journal"
+          code: "JAC"
+          type: "cash"
+
+      - step: "Create the award with one fee reduction benefit"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "am_award"
+        values:
+          program_id: "REC: am_program.id"
+          student_id: "REC: am_student.id"
+          enrollment_id: "REC: am_enrollment.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "AM Benefit"
+                product_id: "REC: am_product.id"
+                benefit_type: "fee_reduction"
+                computation: "fixed"
+                amount_fixed: 500000.0
+                periodicity: "per_payment_term"
+          funding_ids:
+            - - 0
+              - 0
+              - funding_source_id: "REC: am_funding_source_a.id"
+                percentage: 100.0
+
+      - step: "Find the award's Benefit line"
+        action: "search"
+        model: "school_scholarship_award_benefit"
+        domain: [["award_id", "=", "REC: am_award.id"]]
+        limit: 1
+        save_as: "am_benefit"
+
+      - step: "Find the award's Funding line"
+        action: "search"
+        model: "school_scholarship_award_funding"
+        domain: [["award_id", "=", "REC: am_award.id"]]
+        limit: 1
+        save_as: "am_funding"
+
+      - step: "Create Payment Term A"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "am_term_a"
+        values:
+          enrollment_id: "REC: am_enrollment.id"
+          name: "AM Term A"
+          sequence: 10
+          date_invoice: 2026-08-01
+          date_due: 2026-08-15
+
+      - step: "Create the Schedule line of term A"
+        action: "create"
+        model: "school_scholarship_award_schedule"
+        save_as: "am_schedule_a"
+        values:
+          benefit_id: "REC: am_benefit.id"
+          payment_term_id: "REC: am_term_a.id"
+          date: 2026-08-01
+          state: "scheduled"
+
+      - step: "Create the origin invoice of term A"
+        action: "create"
+        model: "customer_invoice"
+        save_as: "am_invoice_a"
+        values:
+          type_id: "REC: am_invoice_type.id"
+          partner_id: "REC: am_contact.id"
+          date: 2026-08-01
+          date_due: 2026-08-15
+          currency_id: "REC: company.currency_id.id"
+          journal_id: "REC: am_journal.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+          user_id: "REF: base.user_admin"
+
+      - step: "Add a detail line to the invoice of term A"
+        action: "create"
+        model: "customer_invoice.line"
+        save_as: "am_invoice_a_line"
+        values:
+          customer_invoice_id: "REC: am_invoice_a.id"
+          name: "AM A Invoice Line"
+          account_id: "REC: am_income_account.id"
+          uom_quantity: 1
+          price_unit: 1000000.0
+
+      - step: "Confirm the invoice of term A"
+        action: "call"
+        target: "am_invoice_a"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve the invoice of term A and post its entry"
+        action: "call"
+        target: "am_invoice_a"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+          amount_residual:
+            type: "value"
+            expected: 1000000.0
+
+      - step: "Link the invoice of term A to its Payment Term"
+        action: "write"
+        target: "am_term_a"
+        values:
+          customer_invoice_id: "REC: am_invoice_a.id"
+
+      - step: "Create Payment Term B"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "am_term_b"
+        values:
+          enrollment_id: "REC: am_enrollment.id"
+          name: "AM Term B"
+          sequence: 20
+          date_invoice: 2026-08-01
+          date_due: 2026-08-15
+
+      - step: "Create the Schedule line of term B"
+        action: "create"
+        model: "school_scholarship_award_schedule"
+        save_as: "am_schedule_b"
+        values:
+          benefit_id: "REC: am_benefit.id"
+          payment_term_id: "REC: am_term_b.id"
+          date: 2026-08-01
+          state: "scheduled"
+
+      - step: "Create the origin invoice of term B"
+        action: "create"
+        model: "customer_invoice"
+        save_as: "am_invoice_b"
+        values:
+          type_id: "REC: am_invoice_type.id"
+          partner_id: "REC: am_contact.id"
+          date: 2026-08-01
+          date_due: 2026-08-15
+          currency_id: "REC: company.currency_id.id"
+          journal_id: "REC: am_journal.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+          user_id: "REF: base.user_admin"
+
+      - step: "Add a detail line to the invoice of term B"
+        action: "create"
+        model: "customer_invoice.line"
+        save_as: "am_invoice_b_line"
+        values:
+          customer_invoice_id: "REC: am_invoice_b.id"
+          name: "AM B Invoice Line"
+          account_id: "REC: am_income_account.id"
+          uom_quantity: 1
+          price_unit: 1000000.0
+
+      - step: "Confirm the invoice of term B"
+        action: "call"
+        target: "am_invoice_b"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve the invoice of term B and post its entry"
+        action: "call"
+        target: "am_invoice_b"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+          amount_residual:
+            type: "value"
+            expected: 1000000.0
+
+      - step: "Link the invoice of term B to its Payment Term"
+        action: "write"
+        target: "am_term_b"
+        values:
+          customer_invoice_id: "REC: am_invoice_b.id"
+
+      # ── Negative: per-invoice amounts do not match the Lines ────
+
+      - step: "Create the mismatched deduction"
+        action: "create"
+        model: "school_scholarship_deduction"
+        save_as: "am_deduction_swap"
+        values:
+          award_id: "REC: am_award.id"
+          date: 2026-08-05
+          journal_id: "REC: am_journal.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+          user_id: "REF: base.user_admin"
+          line_ids:
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_a.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM mismatched Line A"
+                uom_quantity: 1
+                price_unit: 300000.0
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_b.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM mismatched Line B"
+                uom_quantity: 1
+                price_unit: 200000.0
+          allocation_ids:
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_a.id"
+                amount_allocated: 400000.0
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_b.id"
+                amount_allocated: 100000.0
+
+      - step: "Confirm the mismatched deduction"
+        action: "call"
+        target: "am_deduction_swap"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Assert the mismatched deduction is confirmed (forces refresh)"
+        action: "assert"
+        target: "am_deduction_swap"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approving the mismatched deduction is rejected"
+        action: "call"
+        target: "am_deduction_swap"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "Amount Allocated on invoice"
+
+      - step: "Assert the mismatched deduction stays confirmed"
+        action: "assert"
+        target: "am_deduction_swap"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      # ── Negative: bank journal is rejected ────────────────────
+
+      - step: "Create the bank journal deduction"
+        action: "create"
+        model: "school_scholarship_deduction"
+        save_as: "am_deduction_bank"
+        values:
+          award_id: "REC: am_award.id"
+          date: 2026-08-05
+          journal_id: "REC: am_journal_bank.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+          user_id: "REF: base.user_admin"
+          line_ids:
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_a.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM bank journal Line A"
+                uom_quantity: 1
+                price_unit: 300000.0
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_b.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM bank journal Line B"
+                uom_quantity: 1
+                price_unit: 200000.0
+          allocation_ids:
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_a.id"
+                amount_allocated: 300000.0
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_b.id"
+                amount_allocated: 200000.0
+
+      - step: "Confirm the bank journal deduction"
+        action: "call"
+        target: "am_deduction_bank"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Assert the bank journal deduction is confirmed (forces refresh)"
+        action: "assert"
+        target: "am_deduction_bank"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approving the bank journal deduction is rejected"
+        action: "call"
+        target: "am_deduction_bank"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "of type Bank or Cash"
+
+      - step: "Assert the bank journal deduction stays confirmed"
+        action: "assert"
+        target: "am_deduction_bank"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      # ── Negative: cash journal is rejected ────────────────────
+
+      - step: "Create the cash journal deduction"
+        action: "create"
+        model: "school_scholarship_deduction"
+        save_as: "am_deduction_cash"
+        values:
+          award_id: "REC: am_award.id"
+          date: 2026-08-05
+          journal_id: "REC: am_journal_cash.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+          user_id: "REF: base.user_admin"
+          line_ids:
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_a.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM cash journal Line A"
+                uom_quantity: 1
+                price_unit: 300000.0
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_b.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM cash journal Line B"
+                uom_quantity: 1
+                price_unit: 200000.0
+          allocation_ids:
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_a.id"
+                amount_allocated: 300000.0
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_b.id"
+                amount_allocated: 200000.0
+
+      - step: "Confirm the cash journal deduction"
+        action: "call"
+        target: "am_deduction_cash"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Assert the cash journal deduction is confirmed (forces refresh)"
+        action: "assert"
+        target: "am_deduction_cash"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approving the cash journal deduction is rejected"
+        action: "call"
+        target: "am_deduction_cash"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains: "of type Bank or Cash"
+
+      - step: "Assert the cash journal deduction stays confirmed"
+        action: "assert"
+        target: "am_deduction_cash"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      # ── Positive: each invoice gets exactly its own amount ──────
+
+      - step: "Create the matching deduction"
+        action: "create"
+        model: "school_scholarship_deduction"
+        save_as: "am_deduction_ok"
+        values:
+          award_id: "REC: am_award.id"
+          date: 2026-08-05
+          journal_id: "REC: am_journal.id"
+          receivable_account_id: "REC: am_receivable_account.id"
+          user_id: "REF: base.user_admin"
+          line_ids:
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_a.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM matching Line A"
+                uom_quantity: 1
+                price_unit: 300000.0
+            - - 0
+              - 0
+              - schedule_id: "REC: am_schedule_b.id"
+                funding_id: "REC: am_funding.id"
+                final_account_id: "REC: am_discount_account.id"
+                name: "AM matching Line B"
+                uom_quantity: 1
+                price_unit: 200000.0
+          allocation_ids:
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_a.id"
+                amount_allocated: 300000.0
+            - - 0
+              - 0
+              - customer_invoice_id: "REC: am_invoice_b.id"
+                amount_allocated: 200000.0
+
+      - step: "Confirm the matching deduction"
+        action: "call"
+        target: "am_deduction_ok"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Assert the matching deduction is confirmed (forces refresh)"
+        action: "assert"
+        target: "am_deduction_ok"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve the matching deduction, opening it"
+        action: "call"
+        target: "am_deduction_ok"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Assert the invoice A residual drops by exactly its allocation"
+        action: "assert"
+        target: "am_invoice_a"
+        refresh: true
+        asserts:
+          amount_residual:
+            type: "value"
+            expected: 700000.0
+
+      - step: "Assert the invoice B residual drops by exactly its allocation"
+        action: "assert"
+        target: "am_invoice_b"
+        refresh: true
+        asserts:
+          amount_residual:
+            type: "value"
+            expected: 800000.0
+
+      - step: "Find the allocation on invoice A"
+        action: "search"
+        model: "school_scholarship_deduction_allocation"
+        domain:
+          - ["deduction_id", "=", "REC: am_deduction_ok.id"]
+          - ["customer_invoice_id", "=", "REC: am_invoice_a.id"]
+        limit: 1
+        save_as: "am_allocation_a"
+
+      - step: "Assert the partial reconcile of invoice A"
+        action: "assert"
+        target: "am_allocation_a"
+        refresh: true
+        asserts:
+          partial_reconcile_id.amount:
+            type: "value"
+            expected: 300000.0
+
+      - step: "Find the allocation on invoice B"
+        action: "search"
+        model: "school_scholarship_deduction_allocation"
+        domain:
+          - ["deduction_id", "=", "REC: am_deduction_ok.id"]
+          - ["customer_invoice_id", "=", "REC: am_invoice_b.id"]
+        limit: 1
+        save_as: "am_allocation_b"
+
+      - step: "Assert the partial reconcile of invoice B"
+        action: "assert"
+        target: "am_allocation_b"
+        refresh: true
+        asserts:
+          partial_reconcile_id.amount:
+            type: "value"
+            expected: 200000.0
+
+      - step: "Create the cancellation reason"
+        action: "create"
+        model: "base.cancel_reason"
+        save_as: "am_reason"
+        values:
+          name: "AM Cancel Reason"
+          code: "AMCR"
+
+      - step: "Cancel the matching deduction via the wizard"
+        action: "wizard"
+        model: "base.select_cancel_reason"
+        target: "am_deduction_ok"
+        as_user: "base.user_admin"
+        values:
+          cancel_reason_id: "REC: am_reason.id"
+        method: "action_confirm"
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+
+      - step: "Assert the invoice A residual is restored by the cancellation"
+        action: "assert"
+        target: "am_invoice_a"
+        refresh: true
+        asserts:
+          amount_residual:
+            type: "value"
+            expected: 1000000.0
+
+      - step: "Assert the invoice B residual is restored by the cancellation"
+        action: "assert"
+        target: "am_invoice_b"
+        refresh: true
+        asserts:
+          amount_residual:
+            type: "value"
+            expected: 1000000.0
+
+      - step: "Find the invoice settlement field"
+        action: "search"
+        model: "ir.model.fields"
+        domain:
+          [["model", "=", "customer_invoice"], ["name", "=", "amount_settled_by_cash"]]
+        limit: 1
+        save_as: "am_field_invoice"
+
+      - step: "Assert the invoice field label no longer claims pure cash"
+        action: "assert"
+        target: "am_field_invoice"
+        asserts:
+          field_description:
+            type: "value"
+            expected: "Settled Other Than Scholarship"
+
+      - step: "Find the analysis settlement field"
+        action: "search"
+        model: "ir.model.fields"
+        domain:
+          [
+            ["model", "=", "school_enrollment_fee_analysis"],
+            ["name", "=", "amount_net"],
+          ]
+        limit: 1
+        save_as: "am_field_analysis"
+
+      - step: "Assert the analysis field label no longer claims pure cash"
+        action: "assert"
+        target: "am_field_analysis"
+        asserts:
+          field_description:
+            type: "value"
+            expected: "Realized Net of Scholarship"

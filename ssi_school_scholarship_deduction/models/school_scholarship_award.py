@@ -57,17 +57,22 @@ class SchoolScholarshipAward(models.Model):
             return True
         self.invalidate_cache(fnames=["create_deduction_ok"], ids=self.ids)
         if not self.create_deduction_ok:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Open create due deduction wizard
 Database ID: %s
 Problem: Document is not allowed to create deduction
 Solution: Check create deduction policy prerequisite
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         return True
 
     def _open_create_due_deduction_wizard(self):

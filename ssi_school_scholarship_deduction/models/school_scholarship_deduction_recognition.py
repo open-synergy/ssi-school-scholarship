@@ -237,19 +237,24 @@ class SchoolScholarshipDeductionRecognition(models.Model):
                 )
                 > 0
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure recognition amount
 Database ID: %s
 Problem: Total Done Recognition amount %s exceeds the deduction's own Amount Total %s
 Solution: Lower this document's own Amount so the total stays within Amount Total
-""" % (
-                    record._description,
-                    record.id,
-                    total_recognized,
-                    deduction.amount_total,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        total_recognized,
+                        deduction.amount_total,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("date")
     def _check_date_not_before_deduction(self):
@@ -264,19 +269,24 @@ Solution: Lower this document's own Amount so the total stays within Amount Tota
                 and record.deduction_id.date
                 and (record.date < record.deduction_id.date)
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure recognition date
 Database ID: %s
 Problem: Date %s is earlier than the deduction's own Date %s
 Solution: Select a Date on or after the deduction's own Date
-""" % (
-                    record._description,
-                    record.id,
-                    record.date,
-                    record.deduction_id.date,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        record.date,
+                        record.deduction_id.date,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @ssi_decorator.post_done_action()
     def _10_create_accounting_entry(self):
