@@ -58,6 +58,234 @@ msgid ""
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel deduction\n"
+"Database ID: %s\n"
+"Problem: A Line of this deduction is referenced by an enrollment's Revenue Recognition\n"
+"Solution: This deduction cannot be cancelled once its Revenue Recognition has posted\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel deduction\n"
+"Database ID: %s\n"
+"Problem: A Recognition document of this deduction is still in Done status\n"
+"Solution: Cancel every Done Recognition document of this deduction first\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction allocation\n"
+"Database ID: %s\n"
+"Problem: Amount Allocated %s exceeds the invoice's residual %s\n"
+"Solution: Lower the Amount Allocated to the invoice's own residual\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction allocation\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' is already allocated on this document\n"
+"Solution: Select an invoice not yet allocated on this document, or remove the duplicate line\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction recognition\n"
+"Database ID: %s\n"
+"Problem: Deferred Account is empty while Recognition Method is Deferred\n"
+"Solution: Select a Deferred Account, or set Recognition Method back to Immediate\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction recognition\n"
+"Database ID: %s\n"
+"Problem: Deferred deduction but the allocated invoice recognizes revenue immediately\n"
+"Solution: Enable Allow Asymmetric Recognition on the Program, or keep Method Immediate\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure recognition amount\n"
+"Database ID: %s\n"
+"Problem: Total Done Recognition amount %s exceeds the deduction's own Amount Total %s\n"
+"Solution: Lower this document's own Amount so the total stays within Amount Total\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure recognition date\n"
+"Database ID: %s\n"
+"Problem: Date %s is earlier than the deduction's own Date %s\n"
+"Solution: Select a Date on or after the deduction's own Date\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open create due deduction wizard\n"
+"Database ID: %s\n"
+"Problem: Document is not allowed to create deduction\n"
+"Solution: Check create deduction policy prerequisite\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Amount Allocated %s on invoice '%s' exceeds its residual %s\n"
+"Solution: Lower the Amount Allocated to the invoice's own residual\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Amount Allocated on invoice '%s' is %s instead of %s\n"
+"Solution: Allocate to each invoice exactly the total of the Lines of its Schedules\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Amount Unallocated is %s instead of zero\n"
+"Solution: Allocate the full Amount Total across the Allocation lines\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' Currency does not match this document's Currency\n"
+"Solution: Select an invoice in this document's Currency\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' Partner does not match this document's Partner\n"
+"Solution: Select an invoice billed to this document's Partner\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' Receivable Account does not match this document's own\n"
+"Solution: Select an invoice whose Receivable Account matches this document's own\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' is not the origin invoice of any Schedule on this document\n"
+"Solution: Allocate only to the Customer Invoice of this document's Schedules\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Journal '%s' is of type Bank or Cash\n"
+"Solution: Select a journal that is not of type Bank or Cash\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Receivable Account '%s' does not allow reconciliation\n"
+"Solution: Enable reconciliation on the Receivable Account\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Schedule '%s' has no Customer Invoice yet\n"
+"Solution: Issue the Customer Invoice of the Schedule's Payment Term first\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_award_schedule__deduction_id
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction_allocation__deduction_id
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction_line__deduction_id
@@ -117,7 +345,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction__journal_id
 msgid ""
 "Accounting journal in which the resulting accounting entry of this document "
-"will be posted."
+"will be posted. Bank and Cash journals are not allowed, so a deduction never"
+" reads as a received payment."
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
@@ -1023,11 +1252,6 @@ msgid "Need Validation"
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
-#: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_enrollment_fee_analysis__amount_net
-msgid "Net Cash"
-msgstr ""
-
-#. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction__activity_date_deadline
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction_recognition__activity_date_deadline
 msgid "Next Activity Deadline"
@@ -1150,8 +1374,7 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_scholarship
 msgid ""
 "Portion of Realized Amount settled by scholarship deductions rather than an "
-"actual cash deposit. Excluded from Settled by Cash and from cash receipt "
-"reports."
+"actual cash deposit. Excluded from Settled Other Than Scholarship."
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
@@ -1221,16 +1444,17 @@ msgstr ""
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_cash
 msgid ""
-"Realized Amount net of the portion settled by scholarship. Cash receipt "
-"reports must use this field instead of Realized Amount, or they overstate "
-"actual deposits on invoices partly or fully covered by a scholarship."
+"Realized Amount net of the portion settled by scholarship. This is not pure "
+"cash: it still includes fee waiver deductions and any other credit applied "
+"to the invoice."
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_enrollment_fee_analysis__amount_net
 msgid ""
-"Realized Amount of the linked invoice net of the scholarship-settled portion"
-" -- the figure fee analysis reports should use as actual cash received."
+"Realized Amount of the linked invoice net of the scholarship-settled "
+"portion. This is not pure cash: it still includes fee waiver deductions and "
+"any other credit applied to the invoice."
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
@@ -1238,6 +1462,11 @@ msgstr ""
 msgid ""
 "Realized Amount of the linked invoice, before splitting off the scholarship-"
 "settled portion. Equal to ``amount_scholarship`` plus ``amount_net``."
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_enrollment_fee_analysis__amount_net
+msgid "Realized Net of Scholarship"
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
@@ -1525,7 +1754,7 @@ msgstr ""
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_cash
-msgid "Settled by Cash"
+msgid "Settled Other Than Scholarship"
 msgstr ""
 
 #. module: ssi_school_scholarship_deduction
