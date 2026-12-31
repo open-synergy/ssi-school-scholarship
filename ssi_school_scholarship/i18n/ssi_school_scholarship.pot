@@ -14,6 +14,392 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel award\n"
+"Database ID: %s\n"
+"Problem: Award has a realized Schedule line\n"
+"Solution: Use revocation instead of cancellation for an award already realized\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_enrollment.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel enrollment\n"
+"Database ID: %s\n"
+"Problem: Enrollment has an active scholarship award '%s'\n"
+"Solution: Cancel the scholarship award before cancelling this enrollment\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_type.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure %s Account\n"
+"Database ID: %s\n"
+"Problem: %s Account is not an asset-type account\n"
+"Solution: Select an account whose Type belongs to the Asset group\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_funding_source.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure analytic account\n"
+"Database ID: %s\n"
+"Problem: Analytic Account is already used by another Funding Source\n"
+"Solution: Select an Analytic Account that is not yet bound to any\n"
+"Funding Source\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_benefit.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award benefit computation\n"
+"Database ID: %s\n"
+"Problem: Cash benefit requires Computation Fixed Amount\n"
+"Solution: Select Fixed Amount, or change Benefit Type to Fee Reduction\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_funding.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award funding\n"
+"Database ID: %s\n"
+"Problem: Funding Percentage adds up to %s instead of 100\n"
+"Solution: Adjust the Percentage of the funding lines so they add up to 100\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_funding.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award funding\n"
+"Database ID: %s\n"
+"Problem: Funding Source '%s' is already used by another funding line of this award\n"
+"Solution: Select a Funding Source not yet used by this award, or remove the duplicate line\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_schedule.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award schedule\n"
+"Database ID: %s\n"
+"Problem: Amount Planned %s is negative\n"
+"Solution: Enter an Amount Planned of zero or above\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_schedule.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award schedule\n"
+"Database ID: %s\n"
+"Problem: Cash Benefit lines must not carry a Payment Term\n"
+"Solution: Clear the Payment Term of this schedule line\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_schedule.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award schedule\n"
+"Database ID: %s\n"
+"Problem: Fee Reduction Benefit lines require a Payment Term\n"
+"Solution: Select the Payment Term this schedule line realizes\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_schedule.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award schedule\n"
+"Database ID: %s\n"
+"Problem: Payment Term '%s' does not belong to the award's Enrollment\n"
+"Solution: Select a Payment Term of the award's own Enrollment\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award_schedule.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure award schedule\n"
+"Database ID: %s\n"
+"Problem: Payment Term '%s' is already scheduled for this Benefit line\n"
+"Solution: Select a Payment Term not yet scheduled for this Benefit line\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_criteria.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure criteria evaluation\n"
+"Database ID: %s\n"
+"Problem: Evaluation Method Domain requires Domain to be filled in\n"
+"Solution: Enter a Domain, or change Evaluation Method\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_criteria.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure criteria evaluation\n"
+"Database ID: %s\n"
+"Problem: Evaluation Method Python Code requires Python Code to be filled in\n"
+"Solution: Enter Python Code, or change Evaluation Method\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_type.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction journal\n"
+"Database ID: %s\n"
+"Problem: Deduction Journal is a Cash or Bank journal\n"
+"Solution: Select a journal that is not of type Cash or Bank\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_type.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure discount account\n"
+"Database ID: %s\n"
+"Problem: Discount Account is set as a reconcilable account\n"
+"Solution: Select a non-reconcilable account, or disable Allow\n"
+"Reconciliation on the selected account\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_type.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure payable account\n"
+"Database ID: %s\n"
+"Problem: Payable Account is not set as a reconcilable account\n"
+"Solution: Enable Allow Reconciliation on the selected account\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scholarship program\n"
+"Database ID: %s\n"
+"Problem: Program has no Scope line and would not reduce any fee\n"
+"Solution: Add at least one Scope line\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program_scope.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scope computation\n"
+"Database ID: %s\n"
+"Problem: Cash benefit requires Computation Fixed Amount\n"
+"Solution: Select Fixed Amount, or change Benefit Type to Fee Reduction\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program_scope.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scope computation\n"
+"Database ID: %s\n"
+"Problem: Percentage must be above 0 and at most 100\n"
+"Solution: Enter a Percentage value between 0 (exclusive) and 100\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program_scope.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scope periodicity\n"
+"Database ID: %s\n"
+"Problem: Fee Reduction requires Periodicity to be Per Payment Term\n"
+"Solution: Select Per Payment Term, or change Benefit Type to Cash\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program_scope.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scope target\n"
+"Database ID: %s\n"
+"Problem: Another scope line of this program already covers the same target\n"
+"Solution: Select a Product or Product Category not yet covered by this program\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program_scope.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scope target\n"
+"Database ID: %s\n"
+"Problem: Scope Basis Product Category requires Product Category and no Product\n"
+"Solution: Select a Product Category and clear Product\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_program_scope.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure scope target\n"
+"Database ID: %s\n"
+"Problem: Scope Basis Product requires Product and no Product Category\n"
+"Solution: Select a Product and clear Product Category\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Confirm award\n"
+"Database ID: %s\n"
+"Problem: Award has no Benefit line\n"
+"Solution: Add at least one Benefit line before confirming\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_enrollment_payment_term.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Delete enrollment payment term\n"
+"Database ID: %s\n"
+"Problem: Payment term '%s' is referenced by scholarship award '%s'\n"
+"Solution: Cancel the scholarship award before deleting its payment terms\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Generate award schedule\n"
+"Database ID: %s\n"
+"Problem: Document is not allowed to generate schedule\n"
+"Solution: Check generate schedule policy prerequisite\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Select award enrollment\n"
+"Database ID: %s\n"
+"Problem: Enrollment '%s' does not belong to Student '%s'\n"
+"Solution: Select an Enrollment that belongs to the selected Student\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Set award billing source\n"
+"Database ID: %s\n"
+"Problem: No billing source record set for Billing Source '%s'\n"
+"Solution: Select the record matching the selected Billing Source\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Set award enrollment\n"
+"Database ID: %s\n"
+"Problem: Award currency '%s' does not match Enrollment currency '%s'\n"
+"Solution: Select an Enrollment billed in the award's Company Currency\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Set award period\n"
+"Database ID: %s\n"
+"Problem: End Date is earlier than Start Date\n"
+"Solution: Select an End Date on or after Start Date\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: code:addons/ssi_school_scholarship/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Set award renewal\n"
+"Database ID: %s\n"
+"Problem: Renewal Sequence %s exceeds Program Max Renewal %s\n"
+"Solution: Stop renewing this award, or increase Max Renewal on the Program\n"
+msgstr ""
+
+#. module: ssi_school_scholarship
 #: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_scholarship_award_schedule__customer_invoice_id
 msgid "# Customer Invoice"
 msgstr ""
@@ -1993,9 +2379,8 @@ msgstr ""
 #. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_scholarship_award_funding__amount_realized
 msgid ""
-"Portion of the award's Amount Realized attributed to this Funding Source. "
-"Always zero for now: the schedule model this is derived from is not part of "
-"this item's scope and is wired up in a later item."
+"Portion of the award's Amount Realized attributed to this Funding Source "
+"(Percentage applied to the award's Amount Realized)."
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2177,9 +2562,8 @@ msgstr ""
 #. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_scholarship_program__quota_available
 msgid ""
-"Remaining number of awards this program may still grant. Always zero for "
-"now: the award model this is derived from does not exist yet and is wired up"
-" in a later item."
+"Remaining number of awards this program may still grant (Quota minus Quota "
+"Used). Zero when Quota is zero, i.e. the program has no quota."
 msgstr ""
 
 #. module: ssi_school_scholarship
