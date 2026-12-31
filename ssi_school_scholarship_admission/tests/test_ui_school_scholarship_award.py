@@ -123,8 +123,14 @@ class TestUiSchoolScholarshipAward(HttpSavepointCase):
         # action_confirm reads confirm_ok with state still Draft
         # (odoo-development-unit-test, test-traps.md T-04). Same helper
         # shape as ssi_school_admission's own tour fixtures.
-        bypass = cls.tour_admission.with_context(bypass_policy_check=True)
+        #
+        # Both run as the approver (admin), not as the SUPERUSER of
+        # ``cls.env``, which is never read as an approver.
+        bypass = cls.tour_admission.with_user(cls.user_admin).with_context(
+            bypass_policy_check=True
+        )
         bypass.action_confirm()
+        cls.env["school_admission"].invalidate_cache()
         bypass.action_approve_approval()
 
         account_type_income = cls.env.ref("account.data_account_type_revenue")

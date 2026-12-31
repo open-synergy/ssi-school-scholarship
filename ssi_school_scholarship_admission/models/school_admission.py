@@ -17,9 +17,10 @@ class SchoolAdmission(models.Model):
     exposes the committed scholarship amount and the awards linked to this
     admission so admission staff can see the discount that applies to it.
     The scholarship is split into the deduction (reduces the billing) and
-    the cash (paid to the student), and the deduction joins the billing
-    breakdown of ``ssi_school_admission`` through its hooks. It never
-    touches ``school_admission_payment_term`` or its detail lines.
+    the cash (paid to the student). Every deduction figure here is the
+    sum of the same figure of the payment terms, and the deduction
+    joins the billing breakdown of ``ssi_school_admission`` through
+    its hooks. Payment term detail lines are never touched.
     """
 
     _name = "school_admission"
@@ -34,7 +35,7 @@ class SchoolAdmission(models.Model):
         help="Scholarship awards linked to this admission.",
     )
     amount_scholarship = fields.Monetary(
-        string="Scholarship Amount",
+        string="Scholarship Total (incl. Cash)",
         compute="_compute_amount_scholarship",
         store=True,
         compute_sudo=True,
@@ -42,7 +43,7 @@ class SchoolAdmission(models.Model):
         groups="ssi_school_scholarship.school_scholarship_award_viewer_group",
         help=(
             "Total scholarship of this admission: Scholarship "
-            "Deduction plus Scholarship Cash. Only the deduction part "
+            "Reduction plus Scholarship Cash. Only the reduction part "
             "reduces the billing; Cash is paid to the student and "
             "does not reduce it. Restricted to the Scholarship Award "
             "Viewer group."
@@ -58,11 +59,11 @@ class SchoolAdmission(models.Model):
         help=(
             "Scholarship already deducted from the payment terms of "
             "this admission: the sum of Scholarship Deducted of its "
-            "payment terms that are neither cancelled nor voided."
+            "payment terms. Cancelled and voided terms count as zero."
         ),
     )
     amount_scholarship_undeducted = fields.Monetary(
-        string="Scholarship Not Yet Deducted",
+        string="Scholarship Deduction Pending",
         compute="_compute_amount_scholarship_deduction_group",
         store=True,
         compute_sudo=True,
@@ -71,20 +72,21 @@ class SchoolAdmission(models.Model):
         help=(
             "Scholarship still waiting to be deducted from the "
             "payment terms of this admission: the sum of Scholarship "
-            "Not Yet Deducted of its payment terms that are neither "
-            "cancelled nor voided."
+            "Deduction Pending of its payment terms. Cancelled and "
+            "voided terms count as zero."
         ),
     )
     amount_scholarship_deduction = fields.Monetary(
-        string="Scholarship Deduction",
+        string="Scholarship Reduction",
         compute="_compute_amount_scholarship_deduction_group",
         store=True,
         compute_sudo=True,
         currency_field="currency_id",
         groups=GROUP_VIEWER,
         help=(
-            "Effective scholarship deduction: Scholarship Deducted "
-            "plus Scholarship Not Yet Deducted. The part of a "
+            "Effective scholarship deduction: the sum of Scholarship "
+            "Reduction of the payment terms, i.e. Scholarship Deducted "
+            "plus Scholarship Deduction Pending. The part of a "
             "partially realized schedule line that was not deducted "
             "stays billable and is deliberately not counted."
         ),
@@ -104,7 +106,7 @@ class SchoolAdmission(models.Model):
         ),
     )
     amount_scholarship_disbursed = fields.Monetary(
-        string="Scholarship Disbursed",
+        string="Scholarship Cash Disbursed",
         compute="_compute_amount_scholarship_cash_group",
         store=True,
         compute_sudo=True,
@@ -116,7 +118,7 @@ class SchoolAdmission(models.Model):
         ),
     )
     amount_scholarship_undisbursed = fields.Monetary(
-        string="Scholarship Not Yet Disbursed",
+        string="Scholarship Cash Pending",
         compute="_compute_amount_scholarship_cash_group",
         store=True,
         compute_sudo=True,
@@ -163,6 +165,7 @@ class SchoolAdmission(models.Model):
 
     @api.depends(
         "payment_term_ids.state",
+        "payment_term_ids.scholarship_amount_reduction",
         "payment_term_ids.scholarship_amount_deducted",
         "payment_term_ids.scholarship_amount_undeducted",
     )
@@ -174,13 +177,14 @@ class SchoolAdmission(models.Model):
             ``amount_scholarship_deduction``
         """
         for record in self:
-            deducted = undeducted = 0.0
+            reduction = deducted = undeducted = 0.0
             for term in record._get_scholarship_terms():
+                reduction += term.scholarship_amount_reduction
                 deducted += term.scholarship_amount_deducted
                 undeducted += term.scholarship_amount_undeducted
             record.amount_scholarship_deducted = deducted
             record.amount_scholarship_undeducted = undeducted
-            record.amount_scholarship_deduction = deducted + undeducted
+            record.amount_scholarship_deduction = reduction
 
     @api.depends(
         "scholarship_award_ids.state",
@@ -227,7 +231,10 @@ class SchoolAdmission(models.Model):
     def _get_amount_deduction(self):
         """Add the scholarship deduction to the billing deduction.
 
-        Cash scholarship is not a deduction and is not added.
+        Cash scholarship is not a deduction and is not added. This
+        header hook is a bridge for the ``ssi_school`` version without
+        a term hook (before open-synergy/ssi-school#531); it is no
+        longer called once the header is summed from the term hooks.
 
         :return: total effective deduction including the scholarship
         :rtype: float
@@ -239,6 +246,10 @@ class SchoolAdmission(models.Model):
 
     def _get_amount_deducted(self):
         """Add the scholarship already deducted to the deducted part.
+
+        Bridge for the ``ssi_school`` version without a term hook
+        (before open-synergy/ssi-school#531); it is no longer called
+        once the header is summed from the term hooks.
 
         :return: deduction already reconciled including the scholarship
         :rtype: float
@@ -324,15 +335,20 @@ class SchoolAdmission(models.Model):
             )
         )
         if award:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Cancel admission
 Database ID: %s
 Problem: Admission has an active scholarship award '%s'
 Solution: Cancel the scholarship award before cancelling this admission
-""" % (
-                self._description,
-                self.id,
-                award.display_name,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                    award.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)

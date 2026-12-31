@@ -121,32 +121,42 @@ class SchoolScholarshipAward(models.Model):
                 continue
             admission_student = record.admission_id.school_student_id
             if not admission_student:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Select award admission
 Database ID: %s
 Problem: Admission '%s' is not yet linked to student data
 Solution: Use Create Student Profile on the Admission, then select it again
-""" % (
-                    self._description,
-                    record.id,
-                    record.admission_id.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.admission_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
             if admission_student != record.student_id:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Select award admission
 Database ID: %s
 Problem: Admission '%s' does not belong to Student '%s'
 Solution: Select an Admission whose School Student matches the selected Student
-""" % (
-                    self._description,
-                    record.id,
-                    record.admission_id.display_name,
-                    record.student_id.name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.admission_id.display_name,
+                        record.student_id.name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.onchange("admission_id")
     def onchange_student_id(self):
