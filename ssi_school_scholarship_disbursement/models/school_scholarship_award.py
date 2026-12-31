@@ -61,17 +61,22 @@ class SchoolScholarshipAward(models.Model):
             return True
         self.invalidate_cache(fnames=["create_disbursement_ok"], ids=self.ids)
         if not self.create_disbursement_ok:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Open create due disbursement wizard
 Database ID: %s
 Problem: Document is not allowed to create disbursement
 Solution: Check create disbursement policy prerequisite
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     def _open_create_due_disbursement_wizard(self):
         """Build the window action opening the due disbursement wizard.
