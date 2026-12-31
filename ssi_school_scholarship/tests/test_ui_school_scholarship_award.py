@@ -351,13 +351,10 @@ class TestUiSchoolScholarshipAward(HttpSavepointCase):
         # login="admin" session is both the record owner
         # (internal_user_rule) and a member of Award Validator
         # (school_scholarship_award_validator_group grants
-        # restart_approval_ok at state confirm). ``approval.template``
-        # is always assigned on confirm (the single Standard template
-        # in approval_template/school_scholarship_award.xml matches
-        # every award), so restart_approval_ok's grant does not depend
-        # on ``approval_template_id`` being empty -- only on state and
-        # group membership, same reasoning as
-        # test_data_school_scholarship_award_restart_approval.yaml.
+        # restart_approval_ok at state confirm). The policy also
+        # requires an empty ``approval_template_id`` (the stalled
+        # document), so it is cleared below after Confirm, same pattern
+        # as ssi-letter/ssi_letter/tests/test_ui_outgoing_letter.py:84-94.
         cls.tour_award_restart_approval = cls.env["school_scholarship_award"].create(
             {
                 "name": "TOUR-AWARD-RESTART-APPROVAL-001",
@@ -392,6 +389,12 @@ class TestUiSchoolScholarshipAward(HttpSavepointCase):
             }
         )
         cls.tour_award_restart_approval.action_confirm()
+        # A normal Confirm always assigns the Standard approval
+        # template, so clear it to reproduce the stalled award the IK
+        # describes (restart_approval_ok is only True then), following
+        # ssi-letter/ssi_letter/tests/test_ui_outgoing_letter.py:84-94.
+        cls.tour_award_restart_approval.write({"approval_template_id": False})
+        cls.tour_award_restart_approval.invalidate_cache()
 
         # Pre-Condition for 10-cancel -- a Draft award, plus the
         # Cancellation Reason the wizard requires.

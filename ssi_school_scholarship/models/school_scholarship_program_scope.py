@@ -4,6 +4,7 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 
 
 class SchoolScholarshipProgramScope(models.Model):
@@ -126,6 +127,55 @@ class SchoolScholarshipProgramScope(models.Model):
         "deduction schedule is derived from the payment term.",
     )
 
+    def name_get(self):
+        """Name a scope line after its program and billing target.
+
+        :return: list of ``(id, display name)`` pairs
+        """
+        result = []
+        for record in self:
+            if record.scope_basis == "product":
+                target = record.product_id.display_name
+            else:
+                target = record.product_category_id.display_name
+            name = "%s - %s" % (record.program_id.name or "/", target or "/")
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search scope lines by program, product, or category name.
+
+        :param name: the text typed by the user
+        :param args: additional domain to restrict the search
+        :param operator: the comparison operator
+        :param limit: maximum number of records returned
+        :param name_get_uid: user used for the access rights check
+        :return: matching record ids
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            "|",
+            ("program_id.name", operator, name),
+            ("product_id.name", operator, name),
+            ("product_category_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
+
     @api.constrains("benefit_type", "periodicity")
     def _check_fee_reduction_periodicity(self):
         """Forbid a non-per-payment-term Periodicity on Fee Reduction.
@@ -143,17 +193,51 @@ class SchoolScholarshipProgramScope(models.Model):
                 record.benefit_type == "fee_reduction"
                 and record.periodicity != "per_payment_term"
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure scope periodicity
 Database ID: %s
 Problem: Fee Reduction requires Periodicity to be Per Payment Term
 Solution: Select Per Payment Term, or change Benefit Type to Cash
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
+
+    @api.constrains("benefit_type", "computation")
+    def _check_cash_computation(self):
+        """Require Computation Fixed Amount on a Cash benefit.
+
+        A Cash benefit has no billed amount to take a percentage or
+        the full value of, so only a fixed amount is meaningful.
+
+        :raises ValidationError: when ``benefit_type`` is ``cash``
+            and ``computation`` is not ``fixed``.
+        """
+        for record in self:
+            if record.benefit_type == "cash" and record.computation != "fixed":
+                error_message = (
+                    _(
+                        """
+Document Type: %s
+Context: Configure scope computation
+Database ID: %s
+Problem: Cash benefit requires Computation Fixed Amount
+Solution: Select Fixed Amount, or change Benefit Type to Fee Reduction
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
+                )
+                raise ValidationError(error_message)
 
     @api.constrains("scope_basis", "product_id", "product_category_id")
     def _check_scope_basis_target(self):
@@ -172,31 +256,41 @@ Solution: Select Per Payment Term, or change Benefit Type to Cash
             if record.scope_basis == "product" and (
                 not record.product_id or record.product_category_id
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure scope target
 Database ID: %s
 Problem: Scope Basis Product requires Product and no Product Category
 Solution: Select a Product and clear Product Category
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
             if record.scope_basis == "product_category" and (
                 not record.product_category_id or record.product_id
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure scope target
 Database ID: %s
 Problem: Scope Basis Product Category requires Product Category and no Product
 Solution: Select a Product Category and clear Product
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("computation", "percentage")
     def _check_percentage_range(self):
@@ -210,17 +304,22 @@ Solution: Select a Product Category and clear Product
             if record.computation == "percentage" and not (
                 0 < record.percentage <= 100
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure scope computation
 Database ID: %s
 Problem: Percentage must be above 0 and at most 100
 Solution: Enter a Percentage value between 0 (exclusive) and 100
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("program_id", "product_id", "product_category_id")
     def _check_duplicate_target(self):
@@ -260,14 +359,19 @@ Solution: Enter a Percentage value between 0 (exclusive) and 100
                 ]
             duplicate_count = self.search_count(domain)
             if duplicate_count > 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure scope target
 Database ID: %s
 Problem: Another scope line of this program already covers the same target
 Solution: Select a Product or Product Category not yet covered by this program
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)

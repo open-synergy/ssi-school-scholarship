@@ -8,9 +8,8 @@
 
 ## Pre-Condition
 
-- **Record:** Status is **Waiting for Approval**, and the approval process is stalled
-  (for example, the record currently has no approval template assigned, or the assigned
-  template no longer matches).
+- **Record:** Status is **Waiting for Approval** and the record is **without Approval
+  Template**, so the approval process is stalled.
 - **Config:** An active `policy.template` for this model grants `restart_approval_ok`
   for state `confirm` to the actor's group.
 - **Config:** An active `approval.template` for this model matches this record, with an

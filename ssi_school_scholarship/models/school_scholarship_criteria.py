@@ -93,17 +93,22 @@ result = True"""
         """
         for record in self:
             if record.evaluation_method == "domain" and not record.criteria_domain:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure criteria evaluation
 Database ID: %s
 Problem: Evaluation Method Domain requires Domain to be filled in
 Solution: Enter a Domain, or change Evaluation Method
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("evaluation_method", "python_code")
     def _check_python_code_required(self):
@@ -114,14 +119,19 @@ Solution: Enter a Domain, or change Evaluation Method
         """
         for record in self:
             if record.evaluation_method == "python" and not record.python_code:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure criteria evaluation
 Database ID: %s
 Problem: Evaluation Method Python Code requires Python Code to be filled in
 Solution: Enter Python Code, or change Evaluation Method
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)

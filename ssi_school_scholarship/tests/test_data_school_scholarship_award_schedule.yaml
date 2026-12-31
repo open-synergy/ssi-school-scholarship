@@ -771,6 +771,8 @@ scenarios:
                 product_id: "REC: as2_product_in.id"
                 benefit_type: "cash"
                 periodicity: "monthly"
+                computation: "fixed"
+                amount_fixed: 100000.0
 
       - step: "Find the Percentage Benefit line"
         action: "search"
@@ -1496,6 +1498,18 @@ scenarios:
 
       # ── Negative: a Cash Benefit's schedule line must not carry a
       # Payment Term.
+      - step: "Reject a Cash Benefit line without a Fixed Amount computation"
+        action: "create"
+        model: "school_scholarship_award_benefit"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Cash benefit requires Computation Fixed Amount"
+        values:
+          award_id: "REC: as4_award.id"
+          name: "AS4 Invalid Cash Benefit"
+          product_id: "REC: as4_product.id"
+          benefit_type: "cash"
+
       - step: "Create a Cash Benefit line on the same award"
         action: "create"
         model: "school_scholarship_award_benefit"
@@ -1505,6 +1519,8 @@ scenarios:
           name: "AS4 Cash Benefit"
           product_id: "REC: as4_product.id"
           benefit_type: "cash"
+          computation: "fixed"
+          amount_fixed: 100000.0
 
       - step: "Reject a Cash schedule line that carries a Payment Term"
         action: "create"

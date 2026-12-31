@@ -122,18 +122,19 @@ class SchoolScholarshipFundingSource(models.Model):
             )
             record.amount_committed = sum(lines.mapped("amount_committed"))
 
-    @api.depends()
+    @api.depends(
+        "award_funding_ids.amount_realized", "award_funding_ids.award_id.state"
+    )
     def _compute_amount_realized(self):
-        """Return zero until the schedule model exists.
-
-        No real dependency: the per-period schedule model this
-        should be derived from is not part of this item's scope, so
-        the value is a fixed placeholder wired up in a later item.
+        """Sum realized amounts of Open/Done awards on this source.
 
         :return: nothing; assigns ``amount_realized``
         """
         for record in self:
-            record.amount_realized = 0.0
+            lines = record.award_funding_ids.filtered(
+                lambda line: line.award_id.state in ("open", "done")
+            )
+            record.amount_realized = sum(lines.mapped("amount_realized"))
 
     @api.depends("amount_ceiling", "amount_committed")
     def _compute_amount_available(self):
@@ -166,22 +167,27 @@ class SchoolScholarshipFundingSource(models.Model):
         # with an empty ``analytic_account_id``, so such a guard would
         # be dead code.
         for record in self:
-            duplicate_count = self.search_count(
+            duplicate_count = self.with_context(active_test=False).search_count(
                 [
                     ("id", "!=", record.id),
                     ("analytic_account_id", "=", record.analytic_account_id.id),
                 ]
             )
             if duplicate_count > 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure analytic account
 Database ID: %s
 Problem: Analytic Account is already used by another Funding Source
 Solution: Select an Analytic Account that is not yet bound to any
 Funding Source
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)

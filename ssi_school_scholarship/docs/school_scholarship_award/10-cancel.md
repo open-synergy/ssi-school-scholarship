@@ -26,3 +26,5 @@
 ## Post-Condition
 
 - Status changes to **Cancelled**, shown on the statusbar.
+- Schedule lines not yet Realized (**Draft** / **Scheduled**) change to **Cancelled**
+  and are no longer counted in **Amount Awarded**.

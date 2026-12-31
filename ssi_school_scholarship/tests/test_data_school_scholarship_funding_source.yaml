@@ -124,3 +124,63 @@ scenarios:
           name: "Second Funding Source"
           code: "TSCHF005"
           analytic_account_id: "REC: analytic_account.id"
+
+  - name: "Funding Source - Analytic Account Unique Across Archived"
+    steps:
+      - step: "Create analytic account X"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "analytic_x"
+        values:
+          name: "Archived Uniqueness Analytic X"
+
+      - step: "Create analytic account Y"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "analytic_y"
+        values:
+          name: "Archived Uniqueness Analytic Y"
+
+      - step: "Create source A on account X"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "source_a"
+        values:
+          name: "Create source A on account X"
+          code: "TSCHF101"
+          analytic_account_id: "REC: analytic_x.id"
+
+      - step: "Archive source A"
+        action: "write"
+        target: "source_a"
+        values:
+          active: false
+
+      - step: "Reject source B on the archived source's account"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "already used"
+        values:
+          name: "Reject source B on the archived source's account"
+          code: "TSCHF102"
+          analytic_account_id: "REC: analytic_x.id"
+
+      - step: "Create source C on account Y"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "source_c"
+        values:
+          name: "Create source C on account Y"
+          code: "TSCHF103"
+          analytic_account_id: "REC: analytic_y.id"
+
+      - step: "Reject moving source C to the archived source's account"
+        action: "write"
+        target: "source_c"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "already used"
+        values:
+          analytic_account_id: "REC: analytic_x.id"

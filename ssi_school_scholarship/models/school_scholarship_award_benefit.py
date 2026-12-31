@@ -2,7 +2,8 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class SchoolScholarshipAwardBenefit(models.Model):
@@ -134,6 +135,35 @@ class SchoolScholarshipAwardBenefit(models.Model):
         "award's Expense Account when Benefit Type is Cash, "
         "otherwise the award's Discount Account.",
     )
+
+    @api.constrains("benefit_type", "computation")
+    def _check_cash_computation(self):
+        """Require Computation Fixed Amount on a Cash benefit.
+
+        A Cash benefit has no billed amount to take a percentage or
+        the full value of, so only a fixed amount is meaningful.
+
+        :raises ValidationError: when ``benefit_type`` is ``cash``
+            and ``computation`` is not ``fixed``.
+        """
+        for record in self:
+            if record.benefit_type == "cash" and record.computation != "fixed":
+                error_message = (
+                    _(
+                        """
+Document Type: %s
+Context: Configure award benefit computation
+Database ID: %s
+Problem: Cash benefit requires Computation Fixed Amount
+Solution: Select Fixed Amount, or change Benefit Type to Fee Reduction
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
+                )
+                raise ValidationError(error_message)
 
     @api.depends(
         "award_id.is_employee_benefit",
