@@ -426,6 +426,45 @@ scenarios:
             type: "value"
             expected: 1
 
+      - step: "Without a quota nothing is reported as available"
+        action: "assert"
+        target: "program1"
+        refresh: true
+        asserts:
+          quota_available:
+            type: "value"
+            expected: 0
+
+      - step: "Set the program quota to 3"
+        action: "write"
+        target: "program1"
+        values:
+          quota: 3
+
+      - step: "Quota Available is 2 with a quota of 3"
+        action: "assert"
+        target: "program1"
+        refresh: true
+        asserts:
+          quota_available:
+            type: "value"
+            expected: 2
+
+      - step: "Set the program quota to 1"
+        action: "write"
+        target: "program1"
+        values:
+          quota: 1
+
+      - step: "Quota Available is 0 with a quota of 1"
+        action: "assert"
+        target: "program1"
+        refresh: true
+        asserts:
+          quota_available:
+            type: "value"
+            expected: 0
+
       - step: "Find the main award's Funding line"
         action: "search"
         model: "school_scholarship_award_funding"
@@ -433,19 +472,17 @@ scenarios:
         limit: 1
         save_as: "funding_main_line"
 
-      - step: "Force-compute the Funding line's Amount Realized placeholder"
-        action: "call"
+      - step: "Assert the Funding line has nothing realized yet"
+        action: "assert"
         target: "funding_main_line"
-        method: "_compute_amount_realized"
         asserts:
           amount_realized:
             type: "value"
             expected: 0.0
 
-      - step: "Force-compute the Funding Source's Amount Realized placeholder"
-        action: "call"
+      - step: "Assert the Funding Source has nothing realized yet"
+        action: "assert"
         target: "funding_source1"
-        method: "_compute_amount_realized"
         asserts:
           amount_realized:
             type: "value"
@@ -1962,3 +1999,1020 @@ scenarios:
           date_start: 2028-07-01
           date_end: 2028-12-31
           renewal_of_award_id: "REC: award_n2.id"
+
+  - name: "Award - Cancel Voids Unrealized Schedule And Restart Regenerates"
+    steps:
+      # ── Shared fixture chain (suffix CV) ─────────────────────────
+      - step: "Create the grade type"
+        action: "create"
+        model: "school_grade_type"
+        save_as: "grade_type1"
+        values:
+          name: "CV Grade Type"
+          code: "CVGT"
+
+      - step: "Create the school"
+        action: "create"
+        model: "school"
+        save_as: "school1"
+        values:
+          name: "CV School"
+          code: "CVSC"
+          grade_type_id: "REC: grade_type1.id"
+
+      - step: "Create the academic year"
+        action: "create"
+        model: "school_academic_year"
+        save_as: "academic_year1"
+        values:
+          name: "CV Academic Year"
+          code: "CVAY"
+          date_start: 2026-07-01
+          date_end: 2027-06-30
+
+      - step: "Create the academic term"
+        action: "create"
+        model: "school_academic_term"
+        save_as: "academic_term1"
+        values:
+          name: "CV Term"
+          code: "CVTM"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          year_id: "REC: academic_year1.id"
+
+      - step: "Create the grade"
+        action: "create"
+        model: "school_grade"
+        save_as: "grade1"
+        values:
+          name: "CV Grade"
+          code: "CVGR"
+          type_id: "REC: grade_type1.id"
+
+      - step: "Create the grade class"
+        action: "create"
+        model: "school_grade_class"
+        save_as: "grade_class1"
+        values:
+          name: "CV Class"
+          code: "CVCL"
+          school_id: "REC: school1.id"
+          grade_id: "REC: grade1.id"
+
+      - step: "Create the student contact"
+        action: "create"
+        model: "res.partner"
+        save_as: "contact1"
+        values:
+          name: "CV Contact"
+
+      - step: "Create the student"
+        action: "create"
+        model: "school_student"
+        save_as: "student1"
+        values:
+          name: "CV Student"
+          code: "CVST"
+          contact_id: "REC: contact1.id"
+          school_id: "REC: school1.id"
+
+      - step: "Create the enrollment"
+        action: "create"
+        model: "school_enrollment"
+        save_as: "enrollment1"
+        values:
+          academic_year_id: "REC: academic_year1.id"
+          academic_term_id: "REC: academic_term1.id"
+          school_id: "REC: school1.id"
+          grade_id: "REC: grade1.id"
+          grade_class_id: "REC: grade_class1.id"
+          student_id: "REC: student1.id"
+
+      - step: "Create the analytic account for the funding source"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "analytic1"
+        values:
+          name: "CV Analytic"
+
+      - step: "Create the funding source"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "funding_source1"
+        values:
+          name: "CV Funding Source"
+          code: "CVFS"
+          analytic_account_id: "REC: analytic1.id"
+
+      - step: "Create the product covered by the benefit line"
+        action: "create"
+        model: "product.product"
+        save_as: "product1"
+        values:
+          name: "CV Product"
+          type: "service"
+
+      - step: "Create the sale journal used by the scholarship type"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal1"
+        values:
+          name: "CV Journal"
+          code: "JCV"
+          type: "sale"
+
+      - step: "Get the account.account.type Income reference"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "account_type_income"
+
+      - step: "Create the discount account"
+        action: "create"
+        model: "account.account"
+        save_as: "discount_account1"
+        values:
+          name: "CV Discount Account"
+          code: "CVDA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create the scholarship type"
+        action: "create"
+        model: "school_scholarship_type"
+        save_as: "type1"
+        values:
+          name: "CV Type"
+          code: "CVTY"
+          deduction_journal_id: "REC: journal1.id"
+          discount_account_id: "REC: discount_account1.id"
+
+      - step: "Create the scholarship program"
+        action: "create"
+        model: "school_scholarship_program"
+        save_as: "program1"
+        values:
+          name: "CV Program"
+          code: "CVPRG"
+          type_id: "REC: type1.id"
+          school_id: "REC: school1.id"
+          academic_year_id: "REC: academic_year1.id"
+          funding_source_ids: [[6, 0, ["REC: funding_source1.id"]]]
+          deduction_journal_id: "REC: journal1.id"
+          discount_account_id: "REC: discount_account1.id"
+          scope_ids:
+            - - 0
+              - 0
+              - scope_basis: "product"
+                product_id: "REC: product1.id"
+                benefit_type: "fee_reduction"
+                computation: "percentage"
+                percentage: 40.0
+
+      - step: "Create the income account used by the payment term detail"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account1"
+        values:
+          name: "CV Income Account"
+          code: "CVIA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create a Payment Term matching the main award's Benefit"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "payment_term_main"
+        values:
+          enrollment_id: "REC: enrollment1.id"
+          name: "CV Main Payment Term"
+          date_invoice: 2026-08-01
+          detail_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product1.id"
+                name: "CV Main Payment Term Fee"
+                account_id: "REC: income_account1.id"
+                uom_quantity: 1.0
+                uom_id: "REF: uom.product_uom_unit"
+                price_unit: 1000000.0
+
+      - step: "Create the second student contact"
+        action: "create"
+        model: "res.partner"
+        save_as: "contact_b"
+        values:
+          name: "CV Contact B"
+
+      - step: "Create the second student"
+        action: "create"
+        model: "school_student"
+        save_as: "student_b"
+        values:
+          name: "CV Student B"
+          code: "CVSTB"
+          contact_id: "REC: contact_b.id"
+          school_id: "REC: school1.id"
+
+      - step: "Create the second enrollment"
+        action: "create"
+        model: "school_enrollment"
+        save_as: "enrollment_b"
+        values:
+          academic_year_id: "REC: academic_year1.id"
+          academic_term_id: "REC: academic_term1.id"
+          school_id: "REC: school1.id"
+          grade_id: "REC: grade1.id"
+          grade_class_id: "REC: grade_class1.id"
+          student_id: "REC: student_b.id"
+
+      - step: "Create the second student's Payment Term"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "payment_term_b"
+        values:
+          enrollment_id: "REC: enrollment_b.id"
+          name: "CV Payment Term B"
+          date_invoice: 2026-08-01
+          detail_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product1.id"
+                name: "CV Payment Term B Fee"
+                account_id: "REC: income_account1.id"
+                uom_quantity: 1.0
+                uom_id: "REF: uom.product_uom_unit"
+                price_unit: 1000000.0
+
+      - step: "Create the cancellation reason"
+        action: "create"
+        model: "base.cancel_reason"
+        save_as: "reason1"
+        values:
+          name: "CV Cancel Reason"
+          code: "CVCR"
+
+      # ── Negative: moving the billing source under a live line ────
+      - step: "Create the award award_neg"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "award_neg"
+        values:
+          program_id: "REC: program1.id"
+          student_id: "REC: student1.id"
+          enrollment_id: "REC: enrollment1.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          discount_account_id: "REC: discount_account1.id"
+          user_id: "REF: base.user_admin"
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "CV Negative Benefit"
+                product_id: "REC: product1.id"
+                price_unit: 1000000.0
+                percentage: 100.0
+          funding_ids:
+            - - 0
+              - 0
+              - funding_source_id: "REC: funding_source1.id"
+                percentage: 100.0
+
+      - step: "Find the Benefit of award_neg"
+        action: "search"
+        model: "school_scholarship_award_benefit"
+        save_as: "benefit_neg"
+        domain: [["award_id", "=", "REC: award_neg.id"]]
+        limit: 1
+
+      - step: "Schedule the first student's term on the Draft award"
+        action: "create"
+        model: "school_scholarship_award_schedule"
+        save_as: "schedule_neg"
+        values:
+          benefit_id: "REC: benefit_neg.id"
+          payment_term_id: "REC: payment_term_main.id"
+          date: 2026-08-01
+
+      - step: "Reject moving the award while a live line is on the old term"
+        action: "write"
+        target: "award_neg"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "does not belong to the award's Enrollment"
+        values:
+          student_id: "REC: student_b.id"
+          enrollment_id: "REC: enrollment_b.id"
+
+      # ── Positive: cancel voids the lines, restart regenerates ────
+      - step: "Create the award award_v"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "award_v"
+        values:
+          program_id: "REC: program1.id"
+          student_id: "REC: student1.id"
+          enrollment_id: "REC: enrollment1.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          discount_account_id: "REC: discount_account1.id"
+          user_id: "REF: base.user_admin"
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "CV Benefit"
+                product_id: "REC: product1.id"
+                price_unit: 1000000.0
+                percentage: 100.0
+          funding_ids:
+            - - 0
+              - 0
+              - funding_source_id: "REC: funding_source1.id"
+                percentage: 100.0
+
+      - step: "Confirm award_v"
+        action: "call"
+        target: "award_v"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Refresh award_v before approving"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve award_v"
+        action: "call"
+        target: "award_v"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Opening generated one live line"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_live1"
+        domain: [["award_id", "=", "REC: award_v.id"], ["state", "!=", "cancelled"]]
+        expect_count: 1
+
+      - step: "Cancel award_v"
+        action: "wizard"
+        model: "base.select_cancel_reason"
+        target: "award_v"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        values:
+          cancel_reason_id: "REC: reason1.id"
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+
+      - step: "Cancelling voided the line"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_void1"
+        domain: [["award_id", "=", "REC: award_v.id"], ["state", "=", "cancelled"]]
+        expect_count: 1
+
+      - step: "No live line is left"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_live0"
+        domain: [["award_id", "=", "REC: award_v.id"], ["state", "!=", "cancelled"]]
+        expect_count: 0
+
+      - step: "Amount Awarded is zero after cancelling"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          amount_awarded:
+            type: "value"
+            expected: 0.0
+
+      - step: "Refresh award_v before restarting"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+
+      - step: "Restart award_v"
+        action: "call"
+        target: "award_v"
+        method: "action_restart"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+
+      - step: "Refresh award_v before confirming"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+
+      - step: "Confirm award_v again"
+        action: "call"
+        target: "award_v"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Refresh award_v before approving again"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve award_v again"
+        action: "call"
+        target: "award_v"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Reopening generated a new live line"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_live2"
+        domain: [["award_id", "=", "REC: award_v.id"], ["state", "!=", "cancelled"]]
+        expect_count: 1
+
+      - step: "The cancelled line is kept"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_void2"
+        domain: [["award_id", "=", "REC: award_v.id"], ["state", "=", "cancelled"]]
+        expect_count: 1
+
+      # ── Positive: move to the second student after restart ───────
+      - step: "Cancel award_v before moving"
+        action: "wizard"
+        model: "base.select_cancel_reason"
+        target: "award_v"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        values:
+          cancel_reason_id: "REC: reason1.id"
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+
+      - step: "Refresh award_v before restarting before moving"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "cancel"
+
+      - step: "Restart award_v before moving"
+        action: "call"
+        target: "award_v"
+        method: "action_restart"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+
+      - step: "Refresh award_v before confirming before moving"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+
+      - step: "Move the award to the second student"
+        action: "write"
+        target: "award_v"
+        values:
+          student_id: "REC: student_b.id"
+          enrollment_id: "REC: enrollment_b.id"
+
+      - step: "Confirm award_v for the second student"
+        action: "call"
+        target: "award_v"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Refresh award_v before approving for the second student"
+        action: "assert"
+        target: "award_v"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve award_v for the second student"
+        action: "call"
+        target: "award_v"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "The only live line is on the second student's term"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_live_b"
+        domain:
+          [
+            ["award_id", "=", "REC: award_v.id"],
+            ["state", "!=", "cancelled"],
+            ["payment_term_id", "=", "REC: payment_term_b.id"],
+          ]
+        expect_count: 1
+
+      - step: "No live line is left on the first student's term"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "v_live_a"
+        domain:
+          [
+            ["award_id", "=", "REC: award_v.id"],
+            ["state", "!=", "cancelled"],
+            ["payment_term_id", "=", "REC: payment_term_main.id"],
+          ]
+        expect_count: 0
+
+  - name: "Award - Amount Realized Split Across Funding Sources"
+    steps:
+      # ── Shared fixture chain (suffix FR) ─────────────────────────
+      - step: "Create the grade type"
+        action: "create"
+        model: "school_grade_type"
+        save_as: "grade_type1"
+        values:
+          name: "FR Grade Type"
+          code: "FRGT"
+
+      - step: "Create the school"
+        action: "create"
+        model: "school"
+        save_as: "school1"
+        values:
+          name: "FR School"
+          code: "FRSC"
+          grade_type_id: "REC: grade_type1.id"
+
+      - step: "Create the academic year"
+        action: "create"
+        model: "school_academic_year"
+        save_as: "academic_year1"
+        values:
+          name: "FR Academic Year"
+          code: "FRAY"
+          date_start: 2026-07-01
+          date_end: 2027-06-30
+
+      - step: "Create the academic term"
+        action: "create"
+        model: "school_academic_term"
+        save_as: "academic_term1"
+        values:
+          name: "FR Term"
+          code: "FRTM"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          year_id: "REC: academic_year1.id"
+
+      - step: "Create the grade"
+        action: "create"
+        model: "school_grade"
+        save_as: "grade1"
+        values:
+          name: "FR Grade"
+          code: "FRGR"
+          type_id: "REC: grade_type1.id"
+
+      - step: "Create the grade class"
+        action: "create"
+        model: "school_grade_class"
+        save_as: "grade_class1"
+        values:
+          name: "FR Class"
+          code: "FRCL"
+          school_id: "REC: school1.id"
+          grade_id: "REC: grade1.id"
+
+      - step: "Create the student contact"
+        action: "create"
+        model: "res.partner"
+        save_as: "contact1"
+        values:
+          name: "FR Contact"
+
+      - step: "Create the student"
+        action: "create"
+        model: "school_student"
+        save_as: "student1"
+        values:
+          name: "FR Student"
+          code: "FRST"
+          contact_id: "REC: contact1.id"
+          school_id: "REC: school1.id"
+
+      - step: "Create the enrollment"
+        action: "create"
+        model: "school_enrollment"
+        save_as: "enrollment1"
+        values:
+          academic_year_id: "REC: academic_year1.id"
+          academic_term_id: "REC: academic_term1.id"
+          school_id: "REC: school1.id"
+          grade_id: "REC: grade1.id"
+          grade_class_id: "REC: grade_class1.id"
+          student_id: "REC: student1.id"
+
+      - step: "Create the analytic account for the funding source"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "analytic1"
+        values:
+          name: "FR Analytic"
+
+      - step: "Create the funding source"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "funding_source1"
+        values:
+          name: "FR Funding Source"
+          code: "FRFS"
+          analytic_account_id: "REC: analytic1.id"
+
+      - step: "Create the second funding source analytic account"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "analytic2"
+        values:
+          name: "FR Analytic 2"
+
+      - step: "Create the second funding source"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "funding_source2"
+        values:
+          name: "FR Funding Source 2"
+          code: "FRFS2"
+          analytic_account_id: "REC: analytic2.id"
+
+      - step: "Create the product covered by the benefit line"
+        action: "create"
+        model: "product.product"
+        save_as: "product1"
+        values:
+          name: "FR Product"
+          type: "service"
+
+      - step: "Create the sale journal used by the scholarship type"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal1"
+        values:
+          name: "FR Journal"
+          code: "JFR"
+          type: "sale"
+
+      - step: "Get the account.account.type Income reference"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "account_type_income"
+
+      - step: "Create the discount account"
+        action: "create"
+        model: "account.account"
+        save_as: "discount_account1"
+        values:
+          name: "FR Discount Account"
+          code: "FRDA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create the scholarship type"
+        action: "create"
+        model: "school_scholarship_type"
+        save_as: "type1"
+        values:
+          name: "FR Type"
+          code: "FRTY"
+          deduction_journal_id: "REC: journal1.id"
+          discount_account_id: "REC: discount_account1.id"
+
+      - step: "Create the scholarship program"
+        action: "create"
+        model: "school_scholarship_program"
+        save_as: "program1"
+        values:
+          name: "FR Program"
+          code: "FRPRG"
+          type_id: "REC: type1.id"
+          school_id: "REC: school1.id"
+          academic_year_id: "REC: academic_year1.id"
+          funding_source_ids:
+            [[6, 0, ["REC: funding_source1.id", "REC: funding_source2.id"]]]
+          deduction_journal_id: "REC: journal1.id"
+          discount_account_id: "REC: discount_account1.id"
+          scope_ids:
+            - - 0
+              - 0
+              - scope_basis: "product"
+                product_id: "REC: product1.id"
+                benefit_type: "fee_reduction"
+                computation: "percentage"
+                percentage: 40.0
+
+      - step: "Create the income account used by the payment term detail"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account1"
+        values:
+          name: "FR Income Account"
+          code: "FRIA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create a Payment Term matching the main award's Benefit"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "payment_term_main"
+        values:
+          enrollment_id: "REC: enrollment1.id"
+          name: "FR Main Payment Term"
+          date_invoice: 2026-08-01
+          detail_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product1.id"
+                name: "FR Main Payment Term Fee"
+                account_id: "REC: income_account1.id"
+                uom_quantity: 1.0
+                uom_id: "REF: uom.product_uom_unit"
+                price_unit: 1000000.0
+
+      - step: "Create the award award_r"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "award_r"
+        values:
+          program_id: "REC: program1.id"
+          student_id: "REC: student1.id"
+          enrollment_id: "REC: enrollment1.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          discount_account_id: "REC: discount_account1.id"
+          user_id: "REF: base.user_admin"
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "FR Benefit"
+                product_id: "REC: product1.id"
+                price_unit: 1000000.0
+                percentage: 100.0
+          funding_ids:
+            - - 0
+              - 0
+              - funding_source_id: "REC: funding_source1.id"
+                percentage: 60.0
+            - - 0
+              - 0
+              - funding_source_id: "REC: funding_source2.id"
+                percentage: 40.0
+
+      - step: "Confirm award_r"
+        action: "call"
+        target: "award_r"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Refresh award_r before approving"
+        action: "assert"
+        target: "award_r"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve award_r"
+        action: "call"
+        target: "award_r"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Find the generated line"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        save_as: "r_line"
+        domain: [["award_id", "=", "REC: award_r.id"]]
+        expect_count: 1
+
+      - step: "Find the Funding line of source 1"
+        action: "search"
+        model: "school_scholarship_award_funding"
+        save_as: "r_funding1"
+        domain:
+          [
+            ["award_id", "=", "REC: award_r.id"],
+            ["funding_source_id", "=", "REC: funding_source1.id"],
+          ]
+        expect_count: 1
+
+      - step: "Find the Funding line of source 2"
+        action: "search"
+        model: "school_scholarship_award_funding"
+        save_as: "r_funding2"
+        domain:
+          [
+            ["award_id", "=", "REC: award_r.id"],
+            ["funding_source_id", "=", "REC: funding_source2.id"],
+          ]
+        expect_count: 1
+
+      - step: "Realize the line"
+        action: "write"
+        target: "r_line"
+        values:
+          state: "realized"
+
+      - step: "Realized: Amount Realized of r_funding1"
+        action: "assert"
+        target: "r_funding1"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 600000.0
+
+      - step: "Realized: Amount Realized of r_funding2"
+        action: "assert"
+        target: "r_funding2"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 400000.0
+
+      - step: "Realized: Amount Realized of funding_source1"
+        action: "assert"
+        target: "funding_source1"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 600000.0
+
+      - step: "Realized: Amount Realized of funding_source2"
+        action: "assert"
+        target: "funding_source2"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 400000.0
+
+      - step: "Set the line back to Scheduled"
+        action: "write"
+        target: "r_line"
+        values:
+          state: "scheduled"
+
+      - step: "Reverted: Amount Realized of r_funding1"
+        action: "assert"
+        target: "r_funding1"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 0.0
+
+      - step: "Reverted: Amount Realized of r_funding2"
+        action: "assert"
+        target: "r_funding2"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 0.0
+
+      - step: "Reverted: Amount Realized of funding_source1"
+        action: "assert"
+        target: "funding_source1"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 0.0
+
+      - step: "Reverted: Amount Realized of funding_source2"
+        action: "assert"
+        target: "funding_source2"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 0.0
+
+      # ── Negative: a Draft award never counts on the source ───────
+      - step: "Create the award award_d"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "award_d"
+        values:
+          program_id: "REC: program1.id"
+          student_id: "REC: student1.id"
+          enrollment_id: "REC: enrollment1.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          discount_account_id: "REC: discount_account1.id"
+          user_id: "REF: base.user_admin"
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "FR Draft Benefit"
+                product_id: "REC: product1.id"
+                price_unit: 1000000.0
+                percentage: 100.0
+          funding_ids:
+            - - 0
+              - 0
+              - funding_source_id: "REC: funding_source1.id"
+                percentage: 100.0
+
+      - step: "Find the Benefit of award_d"
+        action: "search"
+        model: "school_scholarship_award_benefit"
+        save_as: "benefit_d"
+        domain: [["award_id", "=", "REC: award_d.id"]]
+        limit: 1
+
+      - step: "Schedule the term on the Draft award"
+        action: "create"
+        model: "school_scholarship_award_schedule"
+        save_as: "schedule_d"
+        values:
+          benefit_id: "REC: benefit_d.id"
+          payment_term_id: "REC: payment_term_main.id"
+          date: 2026-08-01
+
+      - step: "Realize the Draft award's line"
+        action: "write"
+        target: "schedule_d"
+        values:
+          state: "realized"
+
+      - step: "The source ignores the Draft award"
+        action: "assert"
+        target: "funding_source1"
+        refresh: true
+        asserts:
+          amount_realized:
+            type: "value"
+            expected: 0.0

@@ -129,18 +129,23 @@ class SchoolScholarshipType(models.Model):
         """
         for record in self:
             if record.discount_account_id and record.discount_account_id.reconcile:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure discount account
 Database ID: %s
 Problem: Discount Account is set as a reconcilable account
 Solution: Select a non-reconcilable account, or disable Allow
 Reconciliation on the selected account
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
 
     @api.constrains("payable_account_id")
     def _check_payable_account_id(self):
@@ -156,17 +161,22 @@ Reconciliation on the selected account
         """
         for record in self:
             if record.payable_account_id and not record.payable_account_id.reconcile:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure payable account
 Database ID: %s
 Problem: Payable Account is not set as a reconcilable account
 Solution: Enable Allow Reconciliation on the selected account
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
 
     @api.constrains(
         "deferred_discount_account_id",
@@ -189,19 +199,24 @@ Solution: Enable Allow Reconciliation on the selected account
             ):
                 account = record[field_name]
                 if account and account.user_type_id.internal_group != "asset":
-                    error_message = """
+                    error_message = (
+                        _(
+                            """
 Document Type: %s
 Context: Configure %s Account
 Database ID: %s
 Problem: %s Account is not an asset-type account
 Solution: Select an account whose Type belongs to the Asset group
-""" % (
-                        self._description,
-                        label,
-                        record.id,
-                        label,
+"""
+                        )
+                        % (
+                            self._description,
+                            label,
+                            record.id,
+                            label,
+                        )
                     )
-                    raise UserError(_(error_message))
+                    raise UserError(error_message)
 
     @api.constrains("deduction_journal_id")
     def _check_deduction_journal_id(self):
@@ -216,14 +231,19 @@ Solution: Select an account whose Type belongs to the Asset group
         """
         for record in self:
             if record.deduction_journal_id.type in ("bank", "cash"):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure deduction journal
 Database ID: %s
 Problem: Deduction Journal is a Cash or Bank journal
 Solution: Select a journal that is not of type Cash or Bank
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)

@@ -19,3 +19,4 @@ from . import test_school_enrollment
 from . import test_school_enrollment_payment_term
 from . import test_module_category
 from . import test_school_scholarship_enrollment_guard
+from . import test_school_scholarship_display_name

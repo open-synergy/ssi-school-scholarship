@@ -273,6 +273,25 @@ scenarios:
       # a *different* as_user right after another as_user step would
       # otherwise return the previous reader's cached result instead of
       # recomputing for the current user (test-traps.md T-04).
+      # ── Negative: Confirm with the approval template assigned (the
+      # normal flow) -- the approval process is not stalled.
+      - step: "Assert restart_approval_ok is false while a template is assigned"
+        action: "assert"
+        target: "award_ra1"
+        as_user: "base.user_admin"
+        refresh: true
+        asserts:
+          restart_approval_ok:
+            type: "value"
+            expected: false
+
+      - step: "Clear the approval template to stall the approval process"
+        action: "write"
+        target: "award_ra1"
+        values:
+          approval_template_id: false
+
+      # ── Positive: Confirm, no approval template, validator group ──
       - step: "Assert restart_approval_ok is true for a validator"
         action: "assert"
         target: "award_ra1"

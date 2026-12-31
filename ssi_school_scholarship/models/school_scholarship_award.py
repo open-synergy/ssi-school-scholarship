@@ -730,17 +730,22 @@ class SchoolScholarshipAward(models.Model):
                 and record.date_end
                 and record.date_end < record.date_start
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Set award period
 Database ID: %s
 Problem: End Date is earlier than Start Date
 Solution: Select an End Date on or after Start Date
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("source_type", "enrollment_id")
     def _check_billing_source(self):
@@ -757,18 +762,39 @@ Solution: Select an End Date on or after Start Date
         """
         for record in self:
             if not record._get_source_record():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Set award billing source
 Database ID: %s
 Problem: No billing source record set for Billing Source '%s'
 Solution: Select the record matching the selected Billing Source
-""" % (
-                    record._description,
-                    record.id,
-                    record.source_type,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        record.source_type,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
+
+    @api.constrains("source_type", "enrollment_id")
+    def _check_schedule_billing_source(self):
+        """Keep live Schedule lines on the award's own billing source.
+
+        Cancelled lines are history of a previous billing source and
+        are not checked.
+
+        :raises ValidationError: when a Schedule line that is not
+            Cancelled refers to a Payment Term of another billing
+            source.
+        """
+        for record in self:
+            record.schedule_ids.filtered(
+                lambda line: line.state != "cancelled"
+            )._check_payment_term_enrollment()
 
     @api.constrains("enrollment_id", "student_id", "source_type")
     def _check_enrollment_student(self):
@@ -788,19 +814,24 @@ Solution: Select the record matching the selected Billing Source
                 and record.student_id
                 and record.enrollment_id.student_id != record.student_id
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Select award enrollment
 Database ID: %s
 Problem: Enrollment '%s' does not belong to Student '%s'
 Solution: Select an Enrollment that belongs to the selected Student
-""" % (
-                    self._description,
-                    record.id,
-                    record.enrollment_id.display_name,
-                    record.student_id.name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.enrollment_id.display_name,
+                        record.student_id.name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("company_currency_id", "enrollment_id")
     def _check_currency(self):
@@ -819,19 +850,24 @@ Solution: Select an Enrollment that belongs to the selected Student
         for record in self:
             source_currency = record._get_source_currency()
             if source_currency and record.company_currency_id != source_currency:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Set award enrollment
 Database ID: %s
 Problem: Award currency '%s' does not match Enrollment currency '%s'
 Solution: Select an Enrollment billed in the award's Company Currency
-""" % (
-                    self._description,
-                    record.id,
-                    record.company_currency_id.name,
-                    source_currency.name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.company_currency_id.name,
+                        source_currency.name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("renewal_sequence", "program_id")
     def _check_renewal_sequence(self):
@@ -843,19 +879,24 @@ Solution: Select an Enrollment billed in the award's Company Currency
         for record in self:
             max_renewal = record.program_id.max_renewal
             if max_renewal > 0 and record.renewal_sequence > max_renewal:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Set award renewal
 Database ID: %s
 Problem: Renewal Sequence %s exceeds Program Max Renewal %s
 Solution: Stop renewing this award, or increase Max Renewal on the Program
-""" % (
-                    self._description,
-                    record.id,
-                    record.renewal_sequence,
-                    max_renewal,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.renewal_sequence,
+                        max_renewal,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @ssi_decorator.pre_confirm_action()
     def _10_check_benefit_line(self):
@@ -865,17 +906,22 @@ Solution: Stop renewing this award, or increase Max Renewal on the Program
         """
         self.ensure_one()
         if not self.benefit_ids:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Confirm award
 Database ID: %s
 Problem: Award has no Benefit line
 Solution: Add at least one Benefit line before confirming
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     @ssi_decorator.pre_cancel_action()
     def _10_check_realized_schedule(self):
@@ -889,17 +935,36 @@ Solution: Add at least one Benefit line before confirming
             lambda schedule: schedule.state == "realized"
         )
         if realized:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Cancel award
 Database ID: %s
 Problem: Award has a realized Schedule line
 Solution: Use revocation instead of cancellation for an award already realized
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
+
+    @ssi_decorator.post_cancel_action()
+    def _10_cancel_unrealized_schedule(self):
+        """Cancel the Schedule lines that were never realized.
+
+        Draft and Scheduled lines become Cancelled; Skipped lines are
+        left untouched.
+
+        :return: nothing; writes ``state`` on ``schedule_ids``
+        """
+        self.ensure_one()
+        self.schedule_ids.filtered(
+            lambda line: line.state in ("draft", "scheduled")
+        ).write({"state": "cancelled"})
 
     @ssi_decorator.post_open_action()
     def _10_generate_schedule(self):
@@ -998,17 +1063,22 @@ Solution: Use revocation instead of cancellation for an award already realized
             return True
         self.invalidate_cache(fnames=["generate_schedule_ok"], ids=self.ids)
         if not self.generate_schedule_ok:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Generate award schedule
 Database ID: %s
 Problem: Document is not allowed to generate schedule
 Solution: Check generate schedule policy prerequisite
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
         return True
 
     def _generate_fee_reduction_schedule(self, benefit):
@@ -1031,7 +1101,8 @@ Solution: Check generate schedule policy prerequisite
         )
         for term in terms:
             existing = schedule_obj.search(
-                self._get_schedule_term_domain(benefit, term),
+                self._get_schedule_term_domain(benefit, term)
+                + [("state", "!=", "cancelled")],
                 limit=1,
             )
             if existing:
@@ -1057,6 +1128,7 @@ Solution: Check generate schedule policy prerequisite
                     ("benefit_id", "=", benefit.id),
                     ("payment_term_id", "=", False),
                     ("date", "=", schedule_date),
+                    ("state", "!=", "cancelled"),
                 ],
                 limit=1,
             )

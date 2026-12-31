@@ -25,6 +25,8 @@
   Term (or Benefit line/period, for a Cash line) pairing not already scheduled. Lines
   already scheduled -- including any already **Realized** or manually overridden -- are
   left untouched.
+- Lines whose state is **Cancelled** are not considered "already scheduled": their
+  pairing gets a new line.
 
 > **Note:** A Schedule line is also created automatically, for every pairing eligible at
 > that moment, the instant the award reaches **On Progress** -- see `05-approve`. This

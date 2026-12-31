@@ -4,6 +4,7 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 from odoo.tools.float_utils import float_compare
 
 
@@ -76,9 +77,8 @@ class SchoolScholarshipAwardFunding(models.Model):
         store=True,
         compute_sudo=True,
         help="Portion of the award's Amount Realized attributed to "
-        "this Funding Source. Always zero for now: the schedule "
-        "model this is derived from is not part of this item's "
-        "scope and is wired up in a later item.",
+        "this Funding Source (Percentage applied to the award's "
+        "Amount Realized).",
     )
     analytic_account_id = fields.Many2one(
         string="Analytic Account",
@@ -119,18 +119,62 @@ class SchoolScholarshipAwardFunding(models.Model):
                 record.award_id.amount_awarded * record.percentage / 100.0
             )
 
-    @api.depends()
+    @api.depends("percentage", "award_id.amount_realized")
     def _compute_amount_realized(self):
-        """Return zero until the schedule model exists.
-
-        No real dependency: the per-period schedule model this
-        should be derived from is not part of this item's scope, so
-        the value is a fixed placeholder wired up in a later item.
+        """Apply this line's percentage to the award's Amount Realized.
 
         :return: nothing; assigns ``amount_realized``
         """
         for record in self:
-            record.amount_realized = 0.0
+            record.amount_realized = (
+                record.award_id.amount_realized * record.percentage / 100.0
+            )
+
+    def name_get(self):
+        """Name a funding line after its source and percentage.
+
+        :return: list of ``(id, display name)`` pairs
+        """
+        result = []
+        for record in self:
+            name = "%s (%.0f%%)" % (
+                record.funding_source_id.display_name,
+                record.percentage,
+            )
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search funding lines by funding source or award name.
+
+        :param name: the text typed by the user
+        :param args: additional domain to restrict the search
+        :param operator: the comparison operator
+        :param limit: maximum number of records returned
+        :param name_get_uid: user used for the access rights check
+        :return: matching record ids
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            ("funding_source_id.name", operator, name),
+            ("award_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
 
     @api.constrains("percentage", "award_id")
     def _check_percentage_total(self):
@@ -156,18 +200,23 @@ class SchoolScholarshipAwardFunding(models.Model):
             total_percentage = sum(award.funding_ids.mapped("percentage"))
             precision = award.company_currency_id.decimal_places
             if float_compare(total_percentage, 100.0, precision_digits=precision) != 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award funding
 Database ID: %s
 Problem: Funding Percentage adds up to %s instead of 100
 Solution: Adjust the Percentage of the funding lines so they add up to 100
-""" % (
-                    self._description,
-                    award.id,
-                    total_percentage,
+"""
+                    )
+                    % (
+                        self._description,
+                        award.id,
+                        total_percentage,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("funding_source_id", "award_id")
     def _check_duplicate_funding_source(self):
@@ -189,15 +238,20 @@ Solution: Adjust the Percentage of the funding lines so they add up to 100
                 ]
             )
             if duplicate_count > 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award funding
 Database ID: %s
 Problem: Funding Source '%s' is already used by another funding line of this award
 Solution: Select a Funding Source not yet used by this award, or remove the duplicate line
-""" % (
-                    self._description,
-                    record.id,
-                    record.funding_source_id.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.funding_source_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)

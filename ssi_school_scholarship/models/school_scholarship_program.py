@@ -14,9 +14,6 @@ class SchoolScholarshipProgram(models.Model):
     awards it may grant (quota, renewal), and which accounts/journals a
     scholarship awarded under it posts to. The accounting fields default
     from the selected Scholarship Type but may be overridden per program.
-    ``quota_used``/``quota_available`` are placeholders that always
-    compute to zero until the ``school_scholarship_award_funding`` model
-    (a later item) is wired up.
     """
 
     _name = "school_scholarship_program"
@@ -210,9 +207,9 @@ class SchoolScholarshipProgram(models.Model):
         compute="_compute_quota_available",
         store=False,
         compute_sudo=True,
-        help="Remaining number of awards this program may still grant. "
-        "Always zero for now: the award model this is derived from "
-        "does not exist yet and is wired up in a later item.",
+        help="Remaining number of awards this program may still grant "
+        "(Quota minus Quota Used). Zero when Quota is zero, i.e. the "
+        "program has no quota.",
     )
     scope_ids = fields.One2many(
         string="Scopes",
@@ -250,17 +247,22 @@ class SchoolScholarshipProgram(models.Model):
         """
         for record in self:
             if not record.scope_ids:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure scholarship program
 Database ID: %s
 Problem: Program has no Scope line and would not reduce any fee
 Solution: Add at least one Scope line
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -296,19 +298,17 @@ Solution: Add at least one Scope line
                 ]
             )
 
-    @api.depends()
+    @api.depends("quota", "quota_used")
     def _compute_quota_available(self):
-        """Return zero until the award model exists.
-
-        No real dependency: the ``school_scholarship_award_funding``
-        model this should be derived from is not part of this item's
-        scope, so the value is a fixed placeholder wired up in a
-        later item.
+        """Compute the awards this program may still grant.
 
         :return: nothing; assigns ``quota_available``
         """
         for record in self:
-            record.quota_available = 0
+            result = 0
+            if record.quota > 0:
+                result = record.quota - record.quota_used
+            record.quota_available = result
 
     @api.onchange("type_id")
     def onchange_deduction_journal_id(self):

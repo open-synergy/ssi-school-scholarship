@@ -225,7 +225,10 @@ if env.user.id in document.active_approver_user_ids.ids:
             name="group_ids"
             eval="[(6,0,[ref('school_scholarship_award_validator_group')])]"
         />
-    <field name="restrict_additional" eval="0" />
+    <field name="restrict_additional" eval="1" />
+    <field name="additional_python_code">result = False
+if not document.approval_template_id:
+    result = True</field>
 </record>
 
 <!-- Approve -->

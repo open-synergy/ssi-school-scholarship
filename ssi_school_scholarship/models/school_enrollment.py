@@ -342,15 +342,20 @@ class SchoolEnrollment(models.Model):
             )
         )
         if award:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Cancel enrollment
 Database ID: %s
 Problem: Enrollment has an active scholarship award '%s'
 Solution: Cancel the scholarship award before cancelling this enrollment
-""" % (
-                self._description,
-                self.id,
-                award.display_name,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                    award.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)

@@ -533,8 +533,8 @@ odoo.define("ssi_school_scholarship.school_scholarship_award_tour", function (re
             },
 
             // Post-Condition — Status remains Waiting for Approval:
-            // the record's approval process is rebuilt from its
-            // (always-assigned) approval.template, so it stays
+            // the record's approval process is rebuilt from the
+            // approval.template that now matches it, so it stays
             // exactly where it was instead of moving to another
             // state. Odoo-yaml-test's positive-path equivalent
             // (odoo-school-scholarship#122 T-08) is what proves the

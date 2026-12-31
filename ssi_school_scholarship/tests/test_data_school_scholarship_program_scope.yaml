@@ -384,7 +384,8 @@ scenarios:
               - scope_basis: "product"
                 product_id: "REC: product_b.id"
                 benefit_type: "cash"
-                computation: "full"
+                computation: "fixed"
+                amount_fixed: 100000.0
 
       - step: "Assert the program still has exactly one scope line"
         action: "assert"
@@ -656,13 +657,15 @@ scenarios:
               - 0
               - scope_basis: "product"
                 benefit_type: "cash"
-                computation: "full"
+                computation: "fixed"
+                amount_fixed: 100000.0
             - - 0
               - 0
               - scope_basis: "product"
                 product_id: "REC: product_b.id"
                 benefit_type: "cash"
-                computation: "full"
+                computation: "fixed"
+                amount_fixed: 100000.0
 
   - name: "Scope - Product Category Basis Without Category"
     steps:
@@ -783,7 +786,8 @@ scenarios:
           program_id: "REC: program.id"
           scope_basis: "product_category"
           benefit_type: "cash"
-          computation: "full"
+          computation: "fixed"
+          amount_fixed: 100000.0
 
   - name: "Scope - Percentage Zero"
     steps:
@@ -914,6 +918,64 @@ scenarios:
           product_id: "REC: product_b.id"
           computation: "percentage"
           percentage: 0.0
+
+      - step: "Reject a Cash scope line computed as a percentage"
+        action: "create"
+        model: "school_scholarship_program_scope"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Cash benefit requires Computation Fixed Amount"
+        values:
+          program_id: "REC: program.id"
+          scope_basis: "product"
+          product_id: "REC: product_b.id"
+          benefit_type: "cash"
+          computation: "percentage"
+          percentage: 50.0
+
+      - step: "Reject a Cash scope line computed as the full amount"
+        action: "create"
+        model: "school_scholarship_program_scope"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Cash benefit requires Computation Fixed Amount"
+        values:
+          program_id: "REC: program.id"
+          scope_basis: "product"
+          product_id: "REC: product_b.id"
+          benefit_type: "cash"
+          computation: "full"
+
+      - step: "Accept a Cash scope line with a Fixed Amount"
+        action: "create"
+        model: "school_scholarship_program_scope"
+        save_as: "scope_cash_fixed"
+        values:
+          program_id: "REC: program.id"
+          scope_basis: "product"
+          product_id: "REC: product_b.id"
+          benefit_type: "cash"
+          computation: "fixed"
+          amount_fixed: 100000.0
+
+      - step: "Create the product covered by the full Fee Reduction line"
+        action: "create"
+        model: "product.product"
+        save_as: "product_full"
+        values:
+          name: "Test Scope Product Full"
+          type: "service"
+
+      - step: "Accept a Fee Reduction scope line computed as the full amount"
+        action: "create"
+        model: "school_scholarship_program_scope"
+        save_as: "scope_fee_full"
+        values:
+          program_id: "REC: program.id"
+          scope_basis: "product"
+          product_id: "REC: product_full.id"
+          benefit_type: "fee_reduction"
+          computation: "full"
 
   - name: "Scope - Percentage Above 100"
     steps:
@@ -1165,7 +1227,8 @@ scenarios:
           scope_basis: "product"
           product_id: "REC: product.id"
           benefit_type: "cash"
-          computation: "full"
+          computation: "fixed"
+          amount_fixed: 100000.0
 
   - name: "Scope - Duplicate Category Target"
     steps:
@@ -1287,7 +1350,8 @@ scenarios:
               - scope_basis: "product_category"
                 product_category_id: "REC: product_category.id"
                 benefit_type: "cash"
-                computation: "full"
+                computation: "fixed"
+                amount_fixed: 100000.0
 
       - step: "Reject a second scope line on the same category"
         action: "create"
@@ -1300,4 +1364,5 @@ scenarios:
           scope_basis: "product_category"
           product_category_id: "REC: product_category.id"
           benefit_type: "cash"
-          computation: "full"
+          computation: "fixed"
+          amount_fixed: 100000.0

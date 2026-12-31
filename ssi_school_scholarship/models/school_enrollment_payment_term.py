@@ -260,19 +260,24 @@ class SchoolEnrollmentPaymentTerm(models.Model):
         )
         if schedule:
             term = schedule.payment_term_id
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Delete enrollment payment term
 Database ID: %s
 Problem: Payment term '%s' is referenced by scholarship award '%s'
 Solution: Cancel the scholarship award before deleting its payment terms
-""" % (
-                self._description,
-                term.id,
-                term.display_name,
-                schedule.award_id.display_name,
+"""
+                )
+                % (
+                    self._description,
+                    term.id,
+                    term.display_name,
+                    schedule.award_id.display_name,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     def unlink(self):
         """Refuse deleting payment terms referred to by an award.

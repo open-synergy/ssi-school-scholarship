@@ -320,7 +320,7 @@ class SchoolScholarshipAwardSchedule(models.Model):
         empty ``payment_term_id`` by design, and several of them may
         legitimately belong to the same Benefit line, one per
         period. Only an actually repeated, non-empty Payment Term is
-        rejected.
+        rejected. Cancelled lines are ignored on both sides.
 
         :raises ValidationError: when another schedule line of the
             same Benefit already uses the same, non-empty, Payment
@@ -328,28 +328,34 @@ class SchoolScholarshipAwardSchedule(models.Model):
         """
         for record in self:
             term = record._get_source_term()
-            if not term:
+            if record.state == "cancelled" or not term:
                 continue
             duplicate_count = self.search_count(
                 [
                     ("id", "!=", record.id),
                     ("benefit_id", "=", record.benefit_id.id),
                     ("payment_term_id", "=", term.id),
+                    ("state", "!=", "cancelled"),
                 ]
             )
             if duplicate_count > 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award schedule
 Database ID: %s
 Problem: Payment Term '%s' is already scheduled for this Benefit line
 Solution: Select a Payment Term not yet scheduled for this Benefit line
-""" % (
-                    self._description,
-                    record.id,
-                    term.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        term.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("benefit_id", "payment_term_id")
     def _check_payment_term_required(self):
@@ -363,29 +369,39 @@ Solution: Select a Payment Term not yet scheduled for this Benefit line
             benefit_type = record.benefit_id.benefit_type
             term = record._get_source_term()
             if benefit_type == "fee_reduction" and not term:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award schedule
 Database ID: %s
 Problem: Fee Reduction Benefit lines require a Payment Term
 Solution: Select the Payment Term this schedule line realizes
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
             if benefit_type == "cash" and term:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award schedule
 Database ID: %s
 Problem: Cash Benefit lines must not carry a Payment Term
 Solution: Clear the Payment Term of this schedule line
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("payment_term_id", "award_id")
     def _check_payment_term_enrollment(self):
@@ -395,29 +411,35 @@ Solution: Clear the Payment Term of this schedule line
         and the award's own ``_get_source_record`` so this check keeps
         working for whatever billing source an extension module adds,
         without renaming this method or its XML ID references.
+        Cancelled lines are not checked.
 
         :raises ValidationError: when the source term's parent record
             is set and differs from the award's own billing source
             record.
         """
-        for record in self:
+        for record in self.filtered(lambda line: line.state != "cancelled"):
             term = record._get_source_term()
             parent = record._get_source_term_parent()
             award = record.award_id
             source = award._get_source_record() if award else award
             if term and parent and parent != source:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award schedule
 Database ID: %s
 Problem: Payment Term '%s' does not belong to the award's Enrollment
 Solution: Select a Payment Term of the award's own Enrollment
-""" % (
-                    self._description,
-                    record.id,
-                    term.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        term.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("amount_planned")
     def _check_amount_planned(self):
@@ -428,18 +450,23 @@ Solution: Select a Payment Term of the award's own Enrollment
         """
         for record in self:
             if record.amount_planned < 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure award schedule
 Database ID: %s
 Problem: Amount Planned %s is negative
 Solution: Enter an Amount Planned of zero or above
-""" % (
-                    self._description,
-                    record.id,
-                    record.amount_planned,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.amount_planned,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def write(self, vals):
         """Flag ``amount_planned_manual`` when Amount Planned is edited.
