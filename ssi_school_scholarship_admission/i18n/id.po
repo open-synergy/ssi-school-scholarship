@@ -7,12 +7,62 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
-"Language-Team: \n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-school-"
+"scholarship-14/ssi_school_scholarship_admission/id/>\n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: id\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: ssi_school_scholarship_admission
+#: code:addons/ssi_school_scholarship_admission/models/school_admission.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel admission\n"
+"Database ID: %s\n"
+"Problem: Admission has an active scholarship award '%s'\n"
+"Solution: Cancel the scholarship award before cancelling this admission\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_admission
+#: code:addons/ssi_school_scholarship_admission/models/school_admission_payment_term.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Delete admission payment term\n"
+"Database ID: %s\n"
+"Problem: Payment term '%s' is referenced by scholarship award '%s'\n"
+"Solution: Cancel the scholarship award before deleting its payment terms\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_admission
+#: code:addons/ssi_school_scholarship_admission/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Select award admission\n"
+"Database ID: %s\n"
+"Problem: Admission '%s' does not belong to Student '%s'\n"
+"Solution: Select an Admission whose School Student matches the selected "
+"Student\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_admission
+#: code:addons/ssi_school_scholarship_admission/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Select award admission\n"
+"Database ID: %s\n"
+"Problem: Admission '%s' is not yet linked to student data\n"
+"Solution: Use Create Student Profile on the Admission, then select it again\n"
+msgstr ""
 
 #. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_scholarship_award__admission_id
@@ -79,11 +129,33 @@ msgid "Display Name"
 msgstr "Nama Tampilan"
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_deduction
+#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_reduction
+#, fuzzy
+#| msgid ""
+#| "Scholarship already deducted from the payment terms of this admission: "
+#| "the sum of Scholarship Deducted of its payment terms that are neither "
+#| "cancelled nor voided."
 msgid ""
-"Effective scholarship deduction: Scholarship Deducted plus Scholarship Not "
-"Yet Deducted. The part of a partially realized schedule line that was not "
-"deducted stays billable and is deliberately not counted."
+"Effective scholarship deduction of this payment term: Scholarship Deducted "
+"plus Scholarship Deduction Pending. Zero when the term is cancelled or "
+"voided."
+msgstr ""
+"Beasiswa yang sudah dipotong dari termin pembayaran penerimaan ini: total "
+"Beasiswa Terpotong dari termin pembayarannya yang tidak dibatalkan maupun "
+"dialihkan."
+
+#. module: ssi_school_scholarship_admission
+#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_deduction
+#, fuzzy
+#| msgid ""
+#| "Effective scholarship deduction: Scholarship Deducted plus Scholarship "
+#| "Not Yet Deducted. The part of a partially realized schedule line that was "
+#| "not deducted stays billable and is deliberately not counted."
+msgid ""
+"Effective scholarship deduction: the sum of Scholarship Reduction of the "
+"payment terms, i.e. Scholarship Deducted plus Scholarship Deduction Pending. "
+"The part of a partially realized schedule line that was not deducted stays "
+"billable and is deliberately not counted."
 msgstr ""
 "Potongan beasiswa efektif: Beasiswa Terpotong ditambah Beasiswa Belum "
 "Terpotong. Bagian dari baris jadwal yang terealisasi sebagian dan tidak "
@@ -111,27 +183,10 @@ msgid "Number of scholarship awards linked to this admission."
 msgstr "Jumlah pemberian beasiswa yang terkait dengan penerimaan ini."
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_deducted_planned
-msgid ""
-"Planned amount of the schedule lines that are already Realized: the sum of "
-"their Amount Planned. Compare with Scholarship Deducted to see the "
-"difference between plan and actual deduction."
-msgstr ""
-"Jumlah direncanakan dari baris jadwal yang sudah Terealisasi: total Jumlah "
-"Direncanakan-nya. Bandingkan dengan Beasiswa Terpotong untuk melihat selisih "
-"antara rencana dan potongan aktual."
-
-#. module: ssi_school_scholarship_admission
 #: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_payment_term_view_form_embedded
 #: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_view_form
 msgid "Scholarship"
 msgstr "Beasiswa"
-
-#. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount
-msgid "Scholarship Amount"
-msgstr "Jumlah Beasiswa"
 
 #. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__scholarship_award_count
@@ -146,6 +201,20 @@ msgstr "Pemberian Beasiswa"
 #. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_cash
 msgid "Scholarship Cash"
+msgstr "Beasiswa Tunai"
+
+#. module: ssi_school_scholarship_admission
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_disbursed
+#, fuzzy
+#| msgid "Scholarship Disbursed"
+msgid "Scholarship Cash Disbursed"
+msgstr "Beasiswa Dicairkan"
+
+#. module: ssi_school_scholarship_admission
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_undisbursed
+#, fuzzy
+#| msgid "Scholarship Cash"
+msgid "Scholarship Cash Pending"
 msgstr "Beasiswa Tunai"
 
 #. module: ssi_school_scholarship_admission
@@ -179,25 +248,27 @@ msgid "Scholarship Deducted (Planned)"
 msgstr "Beasiswa Terpotong (Direncanakan)"
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_deduction
-msgid "Scholarship Deduction"
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_undeducted
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_undeducted
+#, fuzzy
+#| msgid "Scholarship Deduction"
+msgid "Scholarship Deduction Pending"
 msgstr "Potongan Beasiswa"
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_disbursed
-msgid "Scholarship Disbursed"
-msgstr "Beasiswa Dicairkan"
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount
+#, fuzzy
+#| msgid "Scholarship Deducted (Planned)"
+msgid "Scholarship Planned"
+msgstr "Beasiswa Terpotong (Direncanakan)"
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_undeducted
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_undeducted
-msgid "Scholarship Not Yet Deducted"
-msgstr "Beasiswa Belum Terpotong"
-
-#. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_undisbursed
-msgid "Scholarship Not Yet Disbursed"
-msgstr "Beasiswa Belum Dicairkan"
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_deduction
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_reduction
+#, fuzzy
+#| msgid "Scholarship Deduction"
+msgid "Scholarship Reduction"
+msgstr "Potongan Beasiswa"
 
 #. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_schedule_ids
@@ -205,20 +276,37 @@ msgid "Scholarship Schedules"
 msgstr "Jadwal Beasiswa"
 
 #. module: ssi_school_scholarship_admission
+#: model:ir.model.fields,field_description:ssi_school_scholarship_admission.field_school_admission__amount_scholarship
+#, fuzzy
+#| msgid "Scholarship Cash"
+msgid "Scholarship Total (incl. Cash)"
+msgstr "Beasiswa Tunai"
+
+#. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_deducted
+#, fuzzy
+#| msgid ""
+#| "Scholarship actually deducted from this payment term: the sum of Amount "
+#| "Realized of its Realized schedule lines."
 msgid ""
 "Scholarship actually deducted from this payment term: the sum of Amount "
-"Realized of its Realized schedule lines."
+"Realized of its Realized schedule lines whose award is Open or Done. Zero "
+"when the term is cancelled or voided."
 msgstr ""
 "Beasiswa yang benar-benar dipotong dari termin pembayaran ini: total Jumlah "
 "Terealisasi dari baris jadwalnya yang Terealisasi."
 
 #. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_deducted
+#, fuzzy
+#| msgid ""
+#| "Scholarship already deducted from the payment terms of this admission: "
+#| "the sum of Scholarship Deducted of its payment terms that are neither "
+#| "cancelled nor voided."
 msgid ""
 "Scholarship already deducted from the payment terms of this admission: the "
-"sum of Scholarship Deducted of its payment terms that are neither cancelled "
-"nor voided."
+"sum of Scholarship Deducted of its payment terms. Cancelled and voided terms "
+"count as zero."
 msgstr ""
 "Beasiswa yang sudah dipotong dari termin pembayaran penerimaan ini: total "
 "Beasiswa Terpotong dari termin pembayarannya yang tidak dibatalkan maupun "
@@ -241,16 +329,6 @@ msgid "Scholarship awards linked to this admission."
 msgstr "Pemberian beasiswa yang terkait dengan penerimaan ini."
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount
-msgid ""
-"Scholarship committed to this payment term: the sum of Amount Planned of its "
-"Scheduled and Realized schedule lines whose award is Open or Done."
-msgstr ""
-"Beasiswa yang dikomitmenkan pada termin pembayaran ini: total Jumlah "
-"Direncanakan dari baris jadwalnya yang Terjadwal dan Terealisasi, yang "
-"pemberiannya berstatus Terbuka atau Selesai."
-
-#. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_cash
 msgid ""
 "Scholarship paid to the student in cash: the sum of Amount Planned of the "
@@ -262,11 +340,31 @@ msgstr ""
 "pemberian berstatus Terbuka atau Selesai. Tidak mengurangi penagihan."
 
 #. module: ssi_school_scholarship_admission
+#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount
+#, fuzzy
+#| msgid ""
+#| "Scholarship committed to this payment term: the sum of Amount Planned of "
+#| "its Scheduled and Realized schedule lines whose award is Open or Done."
+msgid ""
+"Scholarship planned on this payment term: the sum of Amount Planned of its "
+"Scheduled and Realized schedule lines whose award is Open or Done. Zero when "
+"the term is cancelled or voided."
+msgstr ""
+"Beasiswa yang dikomitmenkan pada termin pembayaran ini: total Jumlah "
+"Direncanakan dari baris jadwalnya yang Terjadwal dan Terealisasi, yang "
+"pemberiannya berstatus Terbuka atau Selesai."
+
+#. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship_undeducted
+#, fuzzy
+#| msgid ""
+#| "Scholarship still waiting to be deducted from the payment terms of this "
+#| "admission: the sum of Scholarship Not Yet Deducted of its payment terms "
+#| "that are neither cancelled nor voided."
 msgid ""
 "Scholarship still waiting to be deducted from the payment terms of this "
-"admission: the sum of Scholarship Not Yet Deducted of its payment terms that "
-"are neither cancelled nor voided."
+"admission: the sum of Scholarship Deduction Pending of its payment terms. "
+"Cancelled and voided terms count as zero."
 msgstr ""
 "Beasiswa yang masih menunggu dipotong dari termin pembayaran penerimaan ini: "
 "total Beasiswa Belum Terpotong dari termin pembayarannya yang tidak "
@@ -274,9 +372,15 @@ msgstr ""
 
 #. module: ssi_school_scholarship_admission
 #: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_undeducted
+#, fuzzy
+#| msgid ""
+#| "Scholarship still waiting to be deducted from this payment term: the sum "
+#| "of Amount Planned of its Scheduled schedule lines whose award is Open or "
+#| "Done."
 msgid ""
 "Scholarship still waiting to be deducted from this payment term: the sum of "
-"Amount Planned of its Scheduled schedule lines whose award is Open or Done."
+"Amount Planned of its Scheduled schedule lines whose award is Open or Done. "
+"Zero when the term is cancelled or voided."
 msgstr ""
 "Beasiswa yang masih menunggu dipotong dari termin pembayaran ini: total "
 "Jumlah Direncanakan dari baris jadwalnya yang Terjadwal, yang pemberiannya "
@@ -303,10 +407,64 @@ msgid "School Scholarship Award Schedule"
 msgstr "Jadwal Pemberian Beasiswa Sekolah"
 
 #. module: ssi_school_scholarship_admission
-#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship
+#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission_payment_term__scholarship_amount_deducted_planned
+#, fuzzy
+#| msgid ""
+#| "Planned amount of the schedule lines that are already Realized: the sum "
+#| "of their Amount Planned. Compare with Scholarship Deducted to see the "
+#| "difference between plan and actual deduction."
 msgid ""
-"Total scholarship of this admission: Scholarship Deduction plus Scholarship "
-"Cash. Only the deduction part reduces the billing; Cash is paid to the "
+"Sum of Amount Planned of the Realized schedule lines whose award is Open or "
+"Done. Compare with Scholarship Deducted to see the difference between plan "
+"and actual deduction. Zero when the term is cancelled or voided."
+msgstr ""
+"Jumlah direncanakan dari baris jadwal yang sudah Terealisasi: total Jumlah "
+"Direncanakan-nya. Bandingkan dengan Beasiswa Terpotong untuk melihat selisih "
+"antara rencana dan potongan aktual."
+
+#. module: ssi_school_scholarship_admission
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_view_form
+#, fuzzy
+#| msgid "Scholarship Deducted"
+msgid "Total Scholarship Deducted"
+msgstr "Beasiswa Terpotong"
+
+#. module: ssi_school_scholarship_admission
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_view_form
+#, fuzzy
+#| msgid "Scholarship Deduction"
+msgid "Total Scholarship Deduction Pending"
+msgstr "Potongan Beasiswa"
+
+#. module: ssi_school_scholarship_admission
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_view_form
+#, fuzzy
+#| msgid "School Scholarship Award"
+msgid "Total Scholarship Planned"
+msgstr "Pemberian Beasiswa Sekolah"
+
+#. module: ssi_school_scholarship_admission
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship_admission.school_admission_view_form
+#, fuzzy
+#| msgid "Scholarship Deduction"
+msgid "Total Scholarship Reduction"
+msgstr "Potongan Beasiswa"
+
+#. module: ssi_school_scholarship_admission
+#: model:ir.model.fields,help:ssi_school_scholarship_admission.field_school_admission__amount_scholarship
+#, fuzzy
+#| msgid ""
+#| "Total scholarship of this admission: Scholarship Deduction plus "
+#| "Scholarship Cash. Only the deduction part reduces the billing; Cash is "
+#| "paid to the student and does not reduce it. Restricted to the Scholarship "
+#| "Award Viewer group."
+msgid ""
+"Total scholarship of this admission: Scholarship Reduction plus Scholarship "
+"Cash. Only the reduction part reduces the billing; Cash is paid to the "
 "student and does not reduce it. Restricted to the Scholarship Award Viewer "
 "group."
 msgstr ""
@@ -314,3 +472,12 @@ msgstr ""
 "Hanya bagian potongan yang mengurangi penagihan; Tunai dibayarkan kepada "
 "siswa dan tidak mengurangi penagihan. Dibatasi untuk grup Penampil Pemberian "
 "Beasiswa."
+
+#~ msgid "Scholarship Amount"
+#~ msgstr "Jumlah Beasiswa"
+
+#~ msgid "Scholarship Not Yet Deducted"
+#~ msgstr "Beasiswa Belum Terpotong"
+
+#~ msgid "Scholarship Not Yet Disbursed"
+#~ msgstr "Beasiswa Belum Dicairkan"
