@@ -52,21 +52,20 @@ class CustomerInvoice(models.Model):
         help=(
             "Portion of Realized Amount settled by scholarship "
             "deductions rather than an actual cash deposit. Excluded "
-            "from Settled by Cash and from cash receipt reports."
+            "from Settled Other Than Scholarship."
         ),
     )
     amount_settled_by_cash = fields.Monetary(
-        string="Settled by Cash",
+        string="Settled Other Than Scholarship",
         compute="_compute_amount_settled",
         store=True,
         compute_sudo=True,
         currency_field="currency_id",
         help=(
             "Realized Amount net of the portion settled by "
-            "scholarship. Cash receipt reports must use this field "
-            "instead of Realized Amount, or they overstate actual "
-            "deposits on invoices partly or fully covered by a "
-            "scholarship."
+            "scholarship. This is not pure cash: it still includes fee "
+            "waiver deductions and any other credit applied to the "
+            "invoice."
         ),
     )
     has_scholarship = fields.Boolean(

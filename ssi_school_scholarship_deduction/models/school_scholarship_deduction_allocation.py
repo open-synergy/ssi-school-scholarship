@@ -4,6 +4,7 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 
 
 class SchoolScholarshipDeductionAllocation(models.Model):
@@ -13,10 +14,11 @@ class SchoolScholarshipDeductionAllocation(models.Model):
     An allocation line states how much of the deduction document's
     Amount Total (``amount_allocated``) is applied to a given open
     ``customer_invoice``, capped at that invoice's own residual. The
-    header's ``_20_reconcile`` hook merges this line's own
-    ``invoice_move_line_id`` with the header's
-    ``receivable_move_line_id`` and calls ``reconcile()``, storing the
-    resulting ``account.partial.reconcile`` here.
+    header's ``_20_reconcile`` hook creates one
+    ``account.partial.reconcile`` between this line's own
+    ``invoice_move_line_id`` and the header's
+    ``receivable_move_line_id``, for exactly ``amount_allocated``, and
+    stores it here.
     """
 
     _name = "school_scholarship_deduction_allocation"
@@ -87,6 +89,54 @@ class SchoolScholarshipDeductionAllocation(models.Model):
         "``_20_reconcile`` hook once this document is opened.",
     )
 
+    def name_get(self):
+        """Build the display name from the parent and invoice names.
+
+        This model has no ``name`` field of its own.
+
+        :return: list of ``(id, name)`` tuples
+        """
+        result = []
+        for record in self:
+            name = "%s - %s" % (
+                record.deduction_id.name or "/",
+                record.customer_invoice_id.name or "/",
+            )
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search records by the names shown in ``name_get``.
+
+        :param name: text typed by the user
+        :param args: extra search domain
+        :param operator: search operator
+        :param limit: maximum number of records
+        :param name_get_uid: user used for the access check
+        :return: the matching record ids
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            ("deduction_id.name", operator, name),
+            ("customer_invoice_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
+
     @api.constrains("amount_allocated", "invoice_residual")
     def _check_amount_allocated(self):
         """Forbid allocating more than the invoice's own residual.
@@ -100,19 +150,24 @@ class SchoolScholarshipDeductionAllocation(models.Model):
         """
         for record in self:
             if record.amount_allocated > record.invoice_residual:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure deduction allocation
 Database ID: %s
 Problem: Amount Allocated %s exceeds the invoice's residual %s
 Solution: Lower the Amount Allocated to the invoice's own residual
-""" % (
-                    self._description,
-                    record.id,
-                    record.amount_allocated,
-                    record.invoice_residual,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.amount_allocated,
+                        record.invoice_residual,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("customer_invoice_id", "deduction_id")
     def _check_duplicate_customer_invoice(self):
@@ -130,15 +185,20 @@ Solution: Lower the Amount Allocated to the invoice's own residual
                 ]
             )
             if duplicate_count > 0:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure deduction allocation
 Database ID: %s
 Problem: Invoice '%s' is already allocated on this document
 Solution: Select an invoice not yet allocated on this document, or remove the duplicate line
-""" % (
-                    self._description,
-                    record.id,
-                    record.customer_invoice_id.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                        record.customer_invoice_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)

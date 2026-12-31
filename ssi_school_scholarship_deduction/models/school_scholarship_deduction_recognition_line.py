@@ -2,7 +2,8 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.osv import expression
 
 
 class SchoolScholarshipDeductionRecognitionLine(models.Model):
@@ -117,6 +118,54 @@ class SchoolScholarshipDeductionRecognitionLine(models.Model):
         related="recognition_id.currency_id",
         help="Currency inherited from the parent Recognition document.",
     )
+
+    def name_get(self):
+        """Build the display name from the parent and line names.
+
+        This model has no ``name`` field of its own.
+
+        :return: list of ``(id, name)`` tuples
+        """
+        result = []
+        for record in self:
+            name = "%s - %s" % (
+                record.recognition_id.name or "/",
+                record.deduction_line_id.name or "/",
+            )
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search records by the names shown in ``name_get``.
+
+        :param name: text typed by the user
+        :param args: extra search domain
+        :param operator: search operator
+        :param limit: maximum number of records
+        :param name_get_uid: user used for the access check
+        :return: the matching record ids
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            ("recognition_id.name", operator, name),
+            ("deduction_line_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
 
     def _get_standard_label(self, direction):
         """Return the move line label, without the student's identity.

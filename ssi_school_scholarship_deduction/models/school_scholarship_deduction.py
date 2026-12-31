@@ -173,8 +173,11 @@ class SchoolScholarshipDeduction(models.Model):
                 ("readonly", False),
             ],
         },
+        domain="[('type', 'not in', ('bank', 'cash'))]",
         help="Accounting journal in which the resulting accounting "
-        "entry of this document will be posted.",
+        "entry of this document will be posted. Bank and Cash journals "
+        "are not allowed, so a deduction never reads as a received "
+        "payment.",
     )
     receivable_account_id = fields.Many2one(
         string="Receivable Account",
@@ -558,17 +561,22 @@ class SchoolScholarshipDeduction(models.Model):
                 record.recognition_method == "deferred"
                 and not record.deferred_account_id
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure deduction recognition
 Database ID: %s
 Problem: Deferred Account is empty while Recognition Method is Deferred
 Solution: Select a Deferred Account, or set Recognition Method back to Immediate
-""" % (
-                    record._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("recognition_method", "allocation_ids")
     def _check_recognition_symmetry(self):
@@ -597,17 +605,22 @@ Solution: Select a Deferred Account, or set Recognition Method back to Immediate
                 lambda line: line.account_id.user_type_id.internal_group == "income"
             )
             if income_lines:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure deduction recognition
 Database ID: %s
 Problem: Deferred deduction but the allocated invoice recognizes revenue immediately
 Solution: Enable Allow Asymmetric Recognition on the Program, or keep Method Immediate
-""" % (
-                    record._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _get_revenue_recognition_enrollments(self):
         """Find every enrollment invoiced by this document's own allocations.
@@ -673,17 +686,22 @@ Solution: Enable Allow Asymmetric Recognition on the Program, or keep Method Imm
         if self.recognition_ids.filtered(
             lambda recognition: recognition.state == "done"
         ):
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Cancel deduction
 Database ID: %s
 Problem: A Recognition document of this deduction is still in Done status
 Solution: Cancel every Done Recognition document of this deduction first
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     @ssi_decorator.pre_cancel_action()
     def _06_check_no_enrollment_recognition_reference(self):
@@ -706,17 +724,22 @@ Solution: Cancel every Done Recognition document of this deduction first
             [("scholarship_deduction_line_id", "in", self.line_ids.ids)]
         )
         if referencing:
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Cancel deduction
 Database ID: %s
 Problem: A Line of this deduction is referenced by an enrollment's Revenue Recognition
 Solution: This deduction cannot be cancelled once its Revenue Recognition has posted
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     @ssi_decorator.pre_open_action()
     def _05_check_reconcilable(self):
@@ -735,90 +758,120 @@ Solution: This deduction cannot be cancelled once its Revenue Recognition has po
         for allocation in self.allocation_ids:
             invoice = allocation.customer_invoice_id
             if allocation.invoice_account_id != self.receivable_account_id:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Invoice '%s' Receivable Account does not match this document's own
 Solution: Select an invoice whose Receivable Account matches this document's own
-""" % (
-                    self._description,
-                    self.id,
-                    invoice.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        invoice.display_name,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
             if not allocation.invoice_account_id.reconcile:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Receivable Account '%s' does not allow reconciliation
 Solution: Enable reconciliation on the Receivable Account
-""" % (
-                    self._description,
-                    self.id,
-                    allocation.invoice_account_id.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        allocation.invoice_account_id.display_name,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
             if invoice.partner_id != self.partner_id:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Invoice '%s' Partner does not match this document's Partner
 Solution: Select an invoice billed to this document's Partner
-""" % (
-                    self._description,
-                    self.id,
-                    invoice.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        invoice.display_name,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
             if invoice.currency_id != self.currency_id:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Invoice '%s' Currency does not match this document's Currency
 Solution: Select an invoice in this document's Currency
-""" % (
-                    self._description,
-                    self.id,
-                    invoice.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        invoice.display_name,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
             if allocation.amount_allocated > allocation.invoice_residual:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Amount Allocated %s on invoice '%s' exceeds its residual %s
 Solution: Lower the Amount Allocated to the invoice's own residual
-""" % (
-                    self._description,
-                    self.id,
-                    allocation.amount_allocated,
-                    invoice.display_name,
-                    allocation.invoice_residual,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        allocation.amount_allocated,
+                        invoice.display_name,
+                        allocation.invoice_residual,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
         precision = self.company_currency_id.decimal_places
         if not float_is_zero(self.amount_unallocated, precision_digits=precision):
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Amount Unallocated is %s instead of zero
 Solution: Allocate the full Amount Total across the Allocation lines
-""" % (
-                self._description,
-                self.id,
-                self.amount_unallocated,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                    self.amount_unallocated,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     @ssi_decorator.pre_open_action()
     def _06_check_allocation_invoice_origin(self):
-        """Reject opening unless every allocation targets an origin invoice.
+        """Reject opening unless the allocations match the origin invoices.
 
         The origin invoices are the Customer Invoices of the Payment
         Terms behind this document's own Schedule lines
@@ -828,44 +881,132 @@ Solution: Allocate the full Amount Total across the Allocation lines
         be reconciled against another enrollment's invoice. Several
         documents may still target the same origin invoice, and
         cancelled documents are never checked since this only runs on
-        Open.
+        Open. The Amount Allocated of each invoice must also equal the
+        total Price Subtotal of the Lines whose Schedule was issued by
+        that invoice, so the deduction of one Payment Term never lands
+        on another term's invoice.
 
         :raises UserError: when a Line's Schedule has no Customer
-            Invoice yet, or an Allocation's invoice is not the
-            Customer Invoice of any of this document's Schedule lines.
+            Invoice yet, an Allocation's invoice is not the Customer
+            Invoice of any of this document's Schedule lines, or an
+            invoice's Amount Allocated differs from the total of the
+            Lines it originates.
         """
         self.ensure_one()
         for line in self.line_ids:
             schedule = line.schedule_id
             if not schedule.customer_invoice_id:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Schedule '%s' has no Customer Invoice yet
 Solution: Issue the Customer Invoice of the Schedule's Payment Term first
-""" % (
-                    self._description,
-                    self.id,
-                    schedule.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        schedule.display_name,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
         origin_invoices = self.line_ids.mapped("schedule_id.customer_invoice_id")
         for allocation in self.allocation_ids:
             invoice = allocation.customer_invoice_id
             if invoice not in origin_invoices:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Invoice '%s' is not the origin invoice of any Schedule on this document
 Solution: Allocate only to the Customer Invoice of this document's Schedules
-""" % (
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        invoice.display_name,
+                    )
+                )
+                raise UserError(error_message)
+        self._check_allocation_amount_per_origin_invoice()
+
+    def _check_allocation_amount_per_origin_invoice(self):
+        """Require each invoice's allocation to equal its own Lines.
+
+        Lines are grouped by the Customer Invoice of their Schedule
+        line, and each allocated invoice must receive exactly the sum
+        of the Price Subtotal of its group, compared at the Company
+        Currency precision.
+
+        :raises UserError: when an invoice's Amount Allocated differs
+            from the total of the Lines it originates.
+        """
+        self.ensure_one()
+        precision = self.company_currency_id.decimal_places
+        for allocation in self.allocation_ids:
+            invoice = allocation.customer_invoice_id
+            lines = self.line_ids.filtered(
+                lambda line, invoice=invoice: line.schedule_id.customer_invoice_id
+                == invoice
+            )
+            expected = sum(lines.mapped("price_subtotal"))
+            if float_compare(
+                allocation.amount_allocated, expected, precision_digits=precision
+            ):
+                error_message = (
+                    _(
+                        """
+Document Type: %s
+Context: Open deduction
+Database ID: %s
+Problem: Amount Allocated on invoice '%s' is %s instead of %s
+Solution: Allocate to each invoice exactly the total of the Lines of its Schedules
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        invoice.display_name,
+                        allocation.amount_allocated,
+                        expected,
+                    )
+                )
+                raise UserError(error_message)
+
+    @ssi_decorator.pre_open_action()
+    def _07_check_journal_type(self):
+        """Reject opening a document posted to a Bank or Cash journal.
+
+        The field's own domain only restricts the user interface, so
+        imported or API-created documents are checked here as well.
+
+        :raises UserError: when the Journal type is bank or cash.
+        """
+        self.ensure_one()
+        if self.journal_id.type in ("bank", "cash"):
+            error_message = (
+                _(
+                    """
+Document Type: %s
+Context: Open deduction
+Database ID: %s
+Problem: Journal '%s' is of type Bank or Cash
+Solution: Select a journal that is not of type Bank or Cash
+"""
+                )
+                % (
                     self._description,
                     self.id,
-                    invoice.display_name,
+                    self.journal_id.display_name,
                 )
-                raise UserError(_(error_message))
+            )
+            raise UserError(error_message)
 
     @ssi_decorator.post_open_action()
     def _10_create_accounting_entry(self):
@@ -903,24 +1044,29 @@ Solution: Allocate only to the Customer Invoice of this document's Schedules
     def _20_reconcile(self):
         """Reconcile the receivable line against every allocated invoice.
 
-        Every allocation reaching this hook already cleared
-        ``_05_check_reconcilable``, so ``lines`` below is never empty
-        and ``reconcile()`` always has a genuine, unreconciled amount
-        on both sides to match -- ``partials`` is therefore never
-        empty in practice. The slice-and-``.id`` idiom below still
-        degrades safely to ``False`` instead of an ``IndexError`` if
-        that ever stops holding, without an explicit branch to guard
-        it.
+        One ``account.partial.reconcile`` is created per allocation, for
+        exactly its Amount Allocated. Core's ``reconcile()`` is not used
+        because it matches the minimum residual of both lines, which
+        could dump this document's whole credit onto the first invoice.
+        Every allocation reaching this hook already cleared the pre-open
+        checks, and this document only supports the Company Currency, so
+        the partial's three amounts are the same value.
 
         :return: nothing; assigns ``partial_reconcile_id`` on each
             Allocation line
         """
         self.ensure_one()
-        no_partial = self.env["account.partial.reconcile"]
+        Partial = self.env["account.partial.reconcile"]  # noqa: N806
         for allocation in self.allocation_ids:
-            lines = self.receivable_move_line_id + allocation.invoice_move_line_id
-            result = lines.reconcile()
-            partial = result.get("partials", no_partial)[:1]
+            partial = Partial.create(
+                {
+                    "debit_move_id": allocation.invoice_move_line_id.id,
+                    "credit_move_id": self.receivable_move_line_id.id,
+                    "amount": allocation.amount_allocated,
+                    "debit_amount_currency": allocation.amount_allocated,
+                    "credit_amount_currency": allocation.amount_allocated,
+                }
+            )
             allocation.write(
                 {
                     "partial_reconcile_id": partial.id,
