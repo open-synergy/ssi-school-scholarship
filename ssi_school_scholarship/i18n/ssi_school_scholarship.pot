@@ -975,11 +975,20 @@ msgid "Draft"
 msgstr ""
 
 #. module: ssi_school_scholarship
+#: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_reduction
+msgid ""
+"Effective scholarship deduction of this payment term: Scholarship Deducted "
+"plus Scholarship Deduction Pending. Zero when the term is cancelled or "
+"voided."
+msgstr ""
+
+#. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment__amount_scholarship_deduction
 msgid ""
-"Effective scholarship deduction: Scholarship Deducted plus Scholarship Not "
-"Yet Deducted. The part of a partially realized schedule line that was not "
-"deducted stays billable and is deliberately not counted."
+"Effective scholarship deduction: the sum of Scholarship Reduction of the "
+"payment terms, i.e. Scholarship Deducted plus Scholarship Deduction Pending."
+" The part of a partially realized schedule line that was not deducted stays "
+"billable and is deliberately not counted."
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -1939,14 +1948,6 @@ msgid "Periodicity"
 msgstr ""
 
 #. module: ssi_school_scholarship
-#: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_deducted_planned
-msgid ""
-"Planned amount of the schedule lines that are already Realized: the sum of "
-"their Amount Planned. Compare with Scholarship Deducted to see the "
-"difference between plan and actual deduction."
-msgstr ""
-
-#. module: ssi_school_scholarship
 #: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_scholarship_award__policy_template_id
 msgid "Policy Template"
 msgstr ""
@@ -2282,12 +2283,6 @@ msgid "Scholarship"
 msgstr ""
 
 #. module: ssi_school_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount
-msgid "Scholarship Amount"
-msgstr ""
-
-#. module: ssi_school_scholarship
 #: model:ir.module.category,name:ssi_school_scholarship.school_scholarship_award_data_ownership_module_category
 #: model:ir.module.category,name:ssi_school_scholarship.school_scholarship_award_workflow_module_category
 msgid "Scholarship Award"
@@ -2310,6 +2305,16 @@ msgstr ""
 #. module: ssi_school_scholarship
 #: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_cash
 msgid "Scholarship Cash"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_disbursed
+msgid "Scholarship Cash Disbursed"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_undisbursed
+msgid "Scholarship Cash Pending"
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2338,13 +2343,9 @@ msgid "Scholarship Deducted (Planned)"
 msgstr ""
 
 #. module: ssi_school_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_deduction
-msgid "Scholarship Deduction"
-msgstr ""
-
-#. module: ssi_school_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_disbursed
-msgid "Scholarship Disbursed"
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_undeducted
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_undeducted
+msgid "Scholarship Deduction Pending"
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2359,14 +2360,8 @@ msgid "Scholarship Funding Sources"
 msgstr ""
 
 #. module: ssi_school_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_undeducted
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_undeducted
-msgid "Scholarship Not Yet Deducted"
-msgstr ""
-
-#. module: ssi_school_scholarship
-#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_undisbursed
-msgid "Scholarship Not Yet Disbursed"
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount
+msgid "Scholarship Planned"
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2381,8 +2376,19 @@ msgid "Scholarship Programs"
 msgstr ""
 
 #. module: ssi_school_scholarship
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship_deduction
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_reduction
+msgid "Scholarship Reduction"
+msgstr ""
+
+#. module: ssi_school_scholarship
 #: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_schedule_ids
 msgid "Scholarship Schedules"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model:ir.model.fields,field_description:ssi_school_scholarship.field_school_enrollment__amount_scholarship
+msgid "Scholarship Total (incl. Cash)"
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2402,15 +2408,16 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_deducted
 msgid ""
 "Scholarship actually deducted from this payment term: the sum of Amount "
-"Realized of its Realized schedule lines."
+"Realized of its Realized schedule lines whose award is Open or Done. Zero "
+"when the term is cancelled or voided."
 msgstr ""
 
 #. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment__amount_scholarship_deducted
 msgid ""
 "Scholarship already deducted from the payment terms of this enrollment: the "
-"sum of Scholarship Deducted of its payment terms that are neither cancelled "
-"nor voided."
+"sum of Scholarship Deducted of its payment terms. Cancelled and voided terms"
+" count as zero."
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2455,18 +2462,19 @@ msgid "Scholarship awards linked to this enrollment."
 msgstr ""
 
 #. module: ssi_school_scholarship
-#: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount
-msgid ""
-"Scholarship committed to this payment term: the sum of Amount Planned of its"
-" Scheduled and Realized schedule lines whose award is Open or Done."
-msgstr ""
-
-#. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment__amount_scholarship_cash
 msgid ""
 "Scholarship paid to the student in cash: the sum of Amount Planned of the "
 "Cash schedule lines that are Scheduled or Realized, of Open or Done awards. "
 "It does not reduce the billing."
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount
+msgid ""
+"Scholarship planned on this payment term: the sum of Amount Planned of its "
+"Scheduled and Realized schedule lines whose award is Open or Done. Zero when"
+" the term is cancelled or voided."
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2488,15 +2496,16 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment__amount_scholarship_undeducted
 msgid ""
 "Scholarship still waiting to be deducted from the payment terms of this "
-"enrollment: the sum of Scholarship Not Yet Deducted of its payment terms "
-"that are neither cancelled nor voided."
+"enrollment: the sum of Scholarship Deduction Pending of its payment terms. "
+"Cancelled and voided terms count as zero."
 msgstr ""
 
 #. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_undeducted
 msgid ""
 "Scholarship still waiting to be deducted from this payment term: the sum of "
-"Amount Planned of its Scheduled schedule lines whose award is Open or Done."
+"Amount Planned of its Scheduled schedule lines whose award is Open or Done. "
+"Zero when the term is cancelled or voided."
 msgstr ""
 
 #. module: ssi_school_scholarship
@@ -2719,6 +2728,14 @@ msgid "Student this scholarship award is granted to."
 msgstr ""
 
 #. module: ssi_school_scholarship
+#: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment_payment_term__scholarship_amount_deducted_planned
+msgid ""
+"Sum of Amount Planned of the Realized schedule lines whose award is Open or "
+"Done. Compare with Scholarship Deducted to see the difference between plan "
+"and actual deduction. Zero when the term is cancelled or voided."
+msgstr ""
+
+#. module: ssi_school_scholarship
 #: model:ir.model.fields.selection,name:ssi_school_scholarship.selection__school_scholarship_award__compliance_state__suspended
 msgid "Suspended"
 msgstr ""
@@ -2754,6 +2771,30 @@ msgid "Total"
 msgstr ""
 
 #. module: ssi_school_scholarship
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_view_form
+msgid "Total Scholarship Deducted"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_view_form
+msgid "Total Scholarship Deduction Pending"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_view_form
+msgid "Total Scholarship Planned"
+msgstr ""
+
+#. module: ssi_school_scholarship
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_payment_term_view_tree
+#: model_terms:ir.ui.view,arch_db:ssi_school_scholarship.school_enrollment_view_form
+msgid "Total Scholarship Reduction"
+msgstr ""
+
+#. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_scholarship_funding_source__amount_realized
 msgid ""
 "Total amount already realized against this funding source. Always zero for "
@@ -2778,8 +2819,8 @@ msgstr ""
 #. module: ssi_school_scholarship
 #: model:ir.model.fields,help:ssi_school_scholarship.field_school_enrollment__amount_scholarship
 msgid ""
-"Total scholarship of this enrollment: Scholarship Deduction plus Scholarship"
-" Cash. Only the deduction part reduces the billing; Cash is paid to the "
+"Total scholarship of this enrollment: Scholarship Reduction plus Scholarship"
+" Cash. Only the reduction part reduces the billing; Cash is paid to the "
 "student and does not reduce it. Restricted to the Scholarship Award Viewer "
 "group."
 msgstr ""
