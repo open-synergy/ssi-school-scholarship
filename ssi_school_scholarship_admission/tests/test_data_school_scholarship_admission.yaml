@@ -1587,6 +1587,17 @@ scenarios:
         limit: 1
         save_as: "sched_fee_sc"
 
+      - step: "Assert the term carries the reduction but no Cash"
+        action: "assert"
+        target: "term_sc"
+        asserts:
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 400000.0
+          scholarship_amount:
+            type: "value"
+            expected: 400000.0
+
       - step: "Assert the Cash is separate from the deduction"
         action: "assert"
         target: "admission_sc"
