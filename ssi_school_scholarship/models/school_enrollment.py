@@ -33,7 +33,7 @@ class SchoolEnrollment(models.Model):
         help="Scholarship awards linked to this enrollment.",
     )
     amount_scholarship = fields.Monetary(
-        string="Scholarship Amount",
+        string="Scholarship Total (incl. Cash)",
         compute="_compute_amount_scholarship",
         store=True,
         compute_sudo=True,
@@ -41,7 +41,7 @@ class SchoolEnrollment(models.Model):
         groups="ssi_school_scholarship.school_scholarship_award_viewer_group",
         help=(
             "Total scholarship of this enrollment: Scholarship "
-            "Deduction plus Scholarship Cash. Only the deduction part "
+            "Reduction plus Scholarship Cash. Only the reduction part "
             "reduces the billing; Cash is paid to the student and "
             "does not reduce it. Restricted to the Scholarship Award "
             "Viewer group."
@@ -57,11 +57,11 @@ class SchoolEnrollment(models.Model):
         help=(
             "Scholarship already deducted from the payment terms of "
             "this enrollment: the sum of Scholarship Deducted of its "
-            "payment terms that are neither cancelled nor voided."
+            "payment terms. Cancelled and voided terms count as zero."
         ),
     )
     amount_scholarship_undeducted = fields.Monetary(
-        string="Scholarship Not Yet Deducted",
+        string="Scholarship Deduction Pending",
         compute="_compute_amount_scholarship_deduction_group",
         store=True,
         compute_sudo=True,
@@ -70,20 +70,21 @@ class SchoolEnrollment(models.Model):
         help=(
             "Scholarship still waiting to be deducted from the "
             "payment terms of this enrollment: the sum of Scholarship "
-            "Not Yet Deducted of its payment terms that are neither "
-            "cancelled nor voided."
+            "Deduction Pending of its payment terms. Cancelled and "
+            "voided terms count as zero."
         ),
     )
     amount_scholarship_deduction = fields.Monetary(
-        string="Scholarship Deduction",
+        string="Scholarship Reduction",
         compute="_compute_amount_scholarship_deduction_group",
         store=True,
         compute_sudo=True,
         currency_field="currency_id",
         groups=GROUP_VIEWER,
         help=(
-            "Effective scholarship deduction: Scholarship Deducted "
-            "plus Scholarship Not Yet Deducted. The part of a "
+            "Effective scholarship deduction: the sum of Scholarship "
+            "Reduction of the payment terms, i.e. Scholarship Deducted "
+            "plus Scholarship Deduction Pending. The part of a "
             "partially realized schedule line that was not deducted "
             "stays billable and is deliberately not counted."
         ),
@@ -103,7 +104,7 @@ class SchoolEnrollment(models.Model):
         ),
     )
     amount_scholarship_disbursed = fields.Monetary(
-        string="Scholarship Disbursed",
+        string="Scholarship Cash Disbursed",
         compute="_compute_amount_scholarship_cash_group",
         store=True,
         compute_sudo=True,
@@ -115,7 +116,7 @@ class SchoolEnrollment(models.Model):
         ),
     )
     amount_scholarship_undisbursed = fields.Monetary(
-        string="Scholarship Not Yet Disbursed",
+        string="Scholarship Cash Pending",
         compute="_compute_amount_scholarship_cash_group",
         store=True,
         compute_sudo=True,
@@ -151,7 +152,8 @@ class SchoolEnrollment(models.Model):
         """Return the payment terms that count for the scholarship.
 
         Same filter as the Total of the billing breakdown: terms
-        that are neither cancelled nor voided.
+        that are neither cancelled nor voided. The scholarship fields
+        of the excluded terms are zero.
 
         :return: payment terms to be summed
         """
@@ -162,6 +164,7 @@ class SchoolEnrollment(models.Model):
 
     @api.depends(
         "payment_term_ids.state",
+        "payment_term_ids.scholarship_amount_reduction",
         "payment_term_ids.scholarship_amount_deducted",
         "payment_term_ids.scholarship_amount_undeducted",
     )
@@ -173,13 +176,14 @@ class SchoolEnrollment(models.Model):
             ``amount_scholarship_deduction``
         """
         for record in self:
-            deducted = undeducted = 0.0
+            reduction = deducted = undeducted = 0.0
             for term in record._get_scholarship_terms():
+                reduction += term.scholarship_amount_reduction
                 deducted += term.scholarship_amount_deducted
                 undeducted += term.scholarship_amount_undeducted
             record.amount_scholarship_deducted = deducted
             record.amount_scholarship_undeducted = undeducted
-            record.amount_scholarship_deduction = deducted + undeducted
+            record.amount_scholarship_deduction = reduction
 
     @api.depends(
         "scholarship_award_ids.state",
@@ -228,6 +232,11 @@ class SchoolEnrollment(models.Model):
 
         Cash scholarship is not a deduction and is not added.
 
+        Compatibility override for the header hook of ``ssi_school``
+        14.0 as long as the deduction is computed on the enrollment
+        header. Once ``ssi_school`` sums the payment terms instead,
+        this hook is no longer called.
+
         :return: total effective deduction including the scholarship
         :rtype: float
         """
@@ -238,6 +247,11 @@ class SchoolEnrollment(models.Model):
 
     def _get_amount_deducted(self):
         """Add the scholarship already deducted to the deducted part.
+
+        Compatibility override for the header hook of ``ssi_school``
+        14.0 as long as the deduction is computed on the enrollment
+        header. Once ``ssi_school`` sums the payment terms instead,
+        this hook is no longer called.
 
         :return: deduction already reconciled including the scholarship
         :rtype: float
@@ -257,6 +271,11 @@ class SchoolEnrollment(models.Model):
         The scholarship joins the breakdown through the hooks
         ``_get_amount_deduction`` and ``_get_amount_deducted``; this
         override only adds the dependencies.
+
+        Compatibility override for the header hook of ``ssi_school``
+        14.0 as long as the deduction is computed on the enrollment
+        header. Once ``ssi_school`` sums the payment terms instead,
+        this hook is no longer called.
 
         :return: nothing; see the base implementation
         """

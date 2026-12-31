@@ -26,6 +26,31 @@
             <xpath expr="//group[@name='header_right']" position="inside">
                 <field name="amount_scholarship" />
             </xpath>
+            <xpath
+                    expr="//field[@name='payment_term_ids']/tree/field[@name='amount_unrealized']"
+                    position="after"
+                >
+                <field
+                        name="scholarship_amount_reduction"
+                        optional="hide"
+                        sum="Total Scholarship Reduction"
+                    />
+                <field
+                        name="scholarship_amount"
+                        optional="hide"
+                        sum="Total Scholarship Planned"
+                    />
+                <field
+                        name="scholarship_amount_deducted"
+                        optional="hide"
+                        sum="Total Scholarship Deducted"
+                    />
+                <field
+                        name="scholarship_amount_undeducted"
+                        optional="hide"
+                        sum="Total Scholarship Deduction Pending"
+                    />
+            </xpath>
             <xpath expr="//group[@name='billing_amount']" position="after">
                 <group
                         name="scholarship_amount"
@@ -61,10 +86,27 @@
     <field name="arch" type="xml">
         <data>
             <xpath expr="//field[@name='amount_unrealized']" position="after">
-                <field name="scholarship_amount" optional="hide" />
-                <field name="scholarship_amount_deducted" optional="hide" />
+                <field
+                        name="scholarship_amount_reduction"
+                        optional="hide"
+                        sum="Total Scholarship Reduction"
+                    />
+                <field
+                        name="scholarship_amount"
+                        optional="hide"
+                        sum="Total Scholarship Planned"
+                    />
+                <field
+                        name="scholarship_amount_deducted"
+                        optional="hide"
+                        sum="Total Scholarship Deducted"
+                    />
                 <field name="scholarship_amount_deducted_planned" optional="hide" />
-                <field name="scholarship_amount_undeducted" optional="hide" />
+                <field
+                        name="scholarship_amount_undeducted"
+                        optional="hide"
+                        sum="Total Scholarship Deduction Pending"
+                    />
             </xpath>
         </data>
     </field>
@@ -92,6 +134,7 @@
                         <field name="scholarship_amount_deducted" />
                         <field name="scholarship_amount_deducted_planned" />
                         <field name="scholarship_amount_undeducted" />
+                        <field name="scholarship_amount_reduction" />
                     </group>
                     <field name="scholarship_schedule_ids" nolabel="1">
                         <tree>
@@ -143,6 +186,7 @@
                         <field name="scholarship_amount_deducted" />
                         <field name="scholarship_amount_deducted_planned" />
                         <field name="scholarship_amount_undeducted" />
+                        <field name="scholarship_amount_reduction" />
                     </group>
                     <field name="scholarship_schedule_ids" nolabel="1">
                         <tree>

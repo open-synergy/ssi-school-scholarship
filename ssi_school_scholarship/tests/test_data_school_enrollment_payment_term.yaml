@@ -279,6 +279,9 @@ scenarios:
           scholarship_amount_undeducted:
             type: "value"
             expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 0.0
 
       - step: "Assert the enrollment header ignores the Draft award"
         action: "assert"
@@ -357,6 +360,9 @@ scenarios:
           scholarship_amount_deducted_planned:
             type: "value"
             expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 600000.0
 
       - step: "Assert the enrollment header sums both terms"
         action: "assert"
@@ -400,6 +406,9 @@ scenarios:
           scholarship_amount_undeducted:
             type: "value"
             expected: 400000.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 400000.0
 
       # -- Positive: a Realized line deducting less than planned.
       - step: "Realize schedule line A with 350,000 actually deducted"
@@ -425,6 +434,9 @@ scenarios:
           scholarship_amount_undeducted:
             type: "value"
             expected: 200000.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 550000.0
 
       - step: "Assert the enrollment header follows the partial deduction"
         action: "assert"
@@ -472,6 +484,9 @@ scenarios:
           scholarship_amount_undeducted:
             type: "value"
             expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 350000.0
 
       - step: "Assert the enrollment header drops the Skipped line"
         action: "assert"
@@ -506,6 +521,9 @@ scenarios:
           scholarship_amount_undeducted:
             type: "value"
             expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 350000.0
 
       - step: "Assert term 2 is untouched by changes on term 1"
         action: "assert"
@@ -562,6 +580,26 @@ scenarios:
             type: "value"
             expected: 350000.0
 
+      - step: "Assert the Cancelled term holds no scholarship"
+        action: "assert"
+        target: "term_pt2"
+        asserts:
+          scholarship_amount:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_deducted:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_deducted_planned:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_undeducted:
+            type: "value"
+            expected: 0.0
+
       - step: "Mark term 2 as Voided"
         action: "write"
         target: "term_pt2"
@@ -582,10 +620,437 @@ scenarios:
             type: "value"
             expected: 350000.0
 
-      - step: "Assert the term itself still holds its own figure"
+      - step: "Assert the Voided term holds no scholarship"
         action: "assert"
         target: "term_pt2"
         asserts:
+          scholarship_amount:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_deducted:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_deducted_planned:
+            type: "value"
+            expected: 0.0
           scholarship_amount_undeducted:
             type: "value"
-            expected: 400000.0
+            expected: 0.0
+
+  - name: "Enrollment Payment Term - Header Equals the Sum of Terms"
+    steps:
+      # ── Shared fixture chain (suffix PB) ─────────────────────────
+      - step: "Create the grade type"
+        action: "create"
+        model: "school_grade_type"
+        save_as: "grade_type_pb"
+        values:
+          name: "PB Grade Type"
+          code: "PBGT"
+
+      - step: "Create the school"
+        action: "create"
+        model: "school"
+        save_as: "school_pb"
+        values:
+          name: "PB School"
+          code: "PBSC"
+          grade_type_id: "REC: grade_type_pb.id"
+
+      - step: "Create the academic year"
+        action: "create"
+        model: "school_academic_year"
+        save_as: "academic_year_pb"
+        values:
+          name: "PB Academic Year"
+          code: "PBAY"
+          date_start: 2026-07-01
+          date_end: 2027-06-30
+
+      - step: "Create the academic term"
+        action: "create"
+        model: "school_academic_term"
+        save_as: "academic_term_pb"
+        values:
+          name: "PB Term"
+          code: "PBTM"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          year_id: "REC: academic_year_pb.id"
+
+      - step: "Create the grade"
+        action: "create"
+        model: "school_grade"
+        save_as: "grade_pb"
+        values:
+          name: "PB Grade"
+          code: "PBGR"
+          type_id: "REC: grade_type_pb.id"
+
+      - step: "Create the grade class"
+        action: "create"
+        model: "school_grade_class"
+        save_as: "grade_class_pb"
+        values:
+          name: "PB Class"
+          code: "PBCL"
+          school_id: "REC: school_pb.id"
+          grade_id: "REC: grade_pb.id"
+
+      - step: "Create the analytic account for the funding source"
+        action: "create"
+        model: "account.analytic.account"
+        save_as: "analytic_pb"
+        values:
+          name: "PB Analytic"
+
+      - step: "Create the funding source"
+        action: "create"
+        model: "school_scholarship_funding_source"
+        save_as: "funding_source_pb"
+        values:
+          name: "PB Funding Source"
+          code: "PBFS"
+          analytic_account_id: "REC: analytic_pb.id"
+
+      - step: "Create the product covered by the benefit lines"
+        action: "create"
+        model: "product.product"
+        save_as: "product_pb"
+        values:
+          name: "PB Product"
+          type: "service"
+
+      - step: "Create the sale journal used by the scholarship type"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal_pb"
+        values:
+          name: "PB Journal"
+          code: "JPB"
+          type: "sale"
+
+      - step: "Get the account.account.type Income reference"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "account_type_income"
+
+      - step: "Create the discount account"
+        action: "create"
+        model: "account.account"
+        save_as: "discount_account_pb"
+        values:
+          name: "PB Discount Account"
+          code: "PBDA"
+          user_type_id: "REC: account_type_income.id"
+          reconcile: false
+
+      - step: "Create the scholarship type"
+        action: "create"
+        model: "school_scholarship_type"
+        save_as: "type_pb"
+        values:
+          name: "PB Type"
+          code: "PBTY"
+          deduction_journal_id: "REC: journal_pb.id"
+          discount_account_id: "REC: discount_account_pb.id"
+
+      - step: "Create the scholarship program"
+        action: "create"
+        model: "school_scholarship_program"
+        save_as: "program_pb"
+        values:
+          name: "PB Program"
+          code: "PBPRG"
+          type_id: "REC: type_pb.id"
+          school_id: "REC: school_pb.id"
+          academic_year_id: "REC: academic_year_pb.id"
+          funding_source_ids: [[6, 0, ["REC: funding_source_pb.id"]]]
+          deduction_journal_id: "REC: journal_pb.id"
+          discount_account_id: "REC: discount_account_pb.id"
+          scope_ids:
+            - - 0
+              - 0
+              - scope_basis: "product"
+                product_id: "REC: product_pb.id"
+                benefit_type: "fee_reduction"
+                computation: "percentage"
+                percentage: 40.0
+
+      - step: "Create the student contact"
+        action: "create"
+        model: "res.partner"
+        save_as: "contact_pb"
+        values:
+          name: "PB Contact"
+
+      - step: "Create the student"
+        action: "create"
+        model: "school_student"
+        save_as: "student_pb"
+        values:
+          name: "PB Student"
+          code: "PBST"
+          contact_id: "REC: contact_pb.id"
+          school_id: "REC: school_pb.id"
+
+      - step: "Create the enrollment"
+        action: "create"
+        model: "school_enrollment"
+        save_as: "enrollment_pb"
+        values:
+          academic_year_id: "REC: academic_year_pb.id"
+          academic_term_id: "REC: academic_term_pb.id"
+          school_id: "REC: school_pb.id"
+          grade_id: "REC: grade_pb.id"
+          grade_class_id: "REC: grade_class_pb.id"
+          student_id: "REC: student_pb.id"
+
+      - step: "Get the account.account.type Income reference (details)"
+        action: "ref"
+        xml_id: "account.data_account_type_revenue"
+        save_as: "account_type_income2"
+
+      - step: "Create the income account used by the term details"
+        action: "create"
+        model: "account.account"
+        save_as: "income_account_pb"
+        values:
+          name: "PB Income Account"
+          code: "PBIA"
+          user_type_id: "REC: account_type_income2.id"
+          reconcile: false
+
+      - step: "Create term 1 (one detail of 1,000,000)"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "term_pb1"
+        values:
+          enrollment_id: "REC: enrollment_pb.id"
+          name: "PB Term 1"
+          date_invoice: 2026-08-01
+          detail_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product_pb.id"
+                name: "PB Detail 1A"
+                account_id: "REC: income_account_pb.id"
+                uom_quantity: 1.0
+                uom_id: "REF: uom.product_uom_unit"
+                price_unit: 1000000.0
+
+      - step: "Create term 2 (one detail of 1,500,000)"
+        action: "create"
+        model: "school_enrollment_payment_term"
+        save_as: "term_pb2"
+        values:
+          enrollment_id: "REC: enrollment_pb.id"
+          name: "PB Term 2"
+          date_invoice: 2026-09-01
+          detail_ids:
+            - - 0
+              - 0
+              - product_id: "REC: product_pb.id"
+                name: "PB Detail 2A"
+                account_id: "REC: income_account_pb.id"
+                uom_quantity: 1.0
+                uom_id: "REF: uom.product_uom_unit"
+                price_unit: 1500000.0
+
+      - step: "Create the award with one fee reduction line"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "award_pb1"
+        values:
+          program_id: "REC: program_pb.id"
+          student_id: "REC: student_pb.id"
+          enrollment_id: "REC: enrollment_pb.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          user_id: "REF: base.user_admin"
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "PB Benefit A"
+                product_id: "REC: product_pb.id"
+                percentage: 40.0
+
+      - step: "Confirm award_pb1 as admin"
+        action: "call"
+        target: "award_pb1"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve award_pb1 as admin"
+        action: "call"
+        target: "award_pb1"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Find the schedule line of term 1"
+        action: "search"
+        model: "school_scholarship_award_schedule"
+        domain: [["payment_term_id", "=", "REC: term_pb1.id"]]
+        limit: 1
+        save_as: "sched_pb1"
+
+      - step: "Realize the term 1 line with 350,000 actually deducted"
+        action: "write"
+        target: "sched_pb1"
+        values:
+          state: "realized"
+          amount_realized: 350000.0
+
+      - step: "Assert term 1 reduction"
+        action: "assert"
+        target: "term_pb1"
+        asserts:
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 350000.0
+
+      - step: "Assert term 2 reduction"
+        action: "assert"
+        target: "term_pb2"
+        asserts:
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 600000.0
+
+      - step: "Assert the header equals the sum of the terms"
+        action: "assert"
+        target: "enrollment_pb"
+        asserts:
+          amount_scholarship_deduction:
+            type: "value"
+            expected: 950000.0
+          amount_scholarship_deducted:
+            type: "value"
+            expected: 350000.0
+          amount_scholarship_undeducted:
+            type: "value"
+            expected: 600000.0
+          amount_deduction:
+            type: "value"
+            expected: 950000.0
+          amount_deducted:
+            type: "value"
+            expected: 350000.0
+
+      # -- Positive: Cash stays on the header only.
+      - step: "Create a Cash award of 300,000"
+        action: "create"
+        model: "school_scholarship_award"
+        save_as: "award_pb2"
+        values:
+          program_id: "REC: program_pb.id"
+          student_id: "REC: student_pb.id"
+          enrollment_id: "REC: enrollment_pb.id"
+          date_start: 2026-07-01
+          date_end: 2026-12-31
+          user_id: "REF: base.user_admin"
+          benefit_ids:
+            - - 0
+              - 0
+              - name: "PB Cash Benefit"
+                benefit_type: "cash"
+                computation: "fixed"
+                amount_fixed: 300000.0
+                product_id: "REC: product_pb.id"
+
+      - step: "Confirm award_pb2 as admin"
+        action: "call"
+        target: "award_pb2"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve award_pb2 as admin"
+        action: "call"
+        target: "award_pb2"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Assert Cash joins the total but not the deduction"
+        action: "assert"
+        target: "enrollment_pb"
+        asserts:
+          amount_scholarship_cash:
+            type: "value"
+            expected: 300000.0
+          amount_scholarship_deduction:
+            type: "value"
+            expected: 950000.0
+          amount_scholarship:
+            type: "value"
+            expected: 1250000.0
+          amount_deduction:
+            type: "value"
+            expected: 950000.0
+
+      - step: "Assert Cash adds nothing to term 1"
+        action: "assert"
+        target: "term_pb1"
+        asserts:
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 350000.0
+
+      - step: "Assert Cash adds nothing to term 2"
+        action: "assert"
+        target: "term_pb2"
+        asserts:
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 600000.0
+
+      # -- Negative: a Draft award counts nowhere, even when one of its
+      # schedule lines is already Realized.
+      - step: "Put the fee reduction award back to Draft"
+        action: "write"
+        target: "award_pb1"
+        values:
+          state: "draft"
+
+      - step: "Assert the Draft award is not counted on term 1"
+        action: "assert"
+        target: "term_pb1"
+        asserts:
+          scholarship_amount_deducted:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_deducted_planned:
+            type: "value"
+            expected: 0.0
+          scholarship_amount_reduction:
+            type: "value"
+            expected: 0.0
+
+      - step: "Assert the header drops the Draft award"
+        action: "assert"
+        target: "enrollment_pb"
+        asserts:
+          amount_scholarship_deduction:
+            type: "value"
+            expected: 0.0
+          amount_scholarship_deducted:
+            type: "value"
+            expected: 0.0
