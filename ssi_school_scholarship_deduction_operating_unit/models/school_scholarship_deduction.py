@@ -119,15 +119,20 @@ class SchoolScholarshipDeduction(models.Model):
                 and self.operating_unit_id
                 and invoice_ou != self.operating_unit_id
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Open deduction
 Database ID: %s
 Problem: Invoice '%s' belongs to a different Operating Unit than this document
 Solution: Select an invoice from the same Operating Unit as this document
-""" % (
-                    self._description,
-                    self.id,
-                    allocation.customer_invoice_id.display_name,
+"""
+                    )
+                    % (
+                        self._description,
+                        self.id,
+                        allocation.customer_invoice_id.display_name,
+                    )
                 )
-                raise UserError(_(error_message))
+                raise UserError(error_message)
