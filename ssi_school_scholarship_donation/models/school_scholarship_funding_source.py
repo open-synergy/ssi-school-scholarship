@@ -129,7 +129,9 @@ class SchoolScholarshipFundingSource(models.Model):
                 record.donation_fund_id.analytic_account_id
                 != record.analytic_account_id
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure Donation Fund
 Database ID: %s
@@ -138,8 +140,11 @@ Source's Analytic Account
 Solution: Select a Donation Fund bound to the same Analytic Account as
 this Funding Source, or change this Funding Source's Analytic Account
 to match
-""" % (
-                    self._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        self._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
