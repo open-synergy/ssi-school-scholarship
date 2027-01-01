@@ -52,15 +52,20 @@ class SchoolScholarshipDeductionAllocation(models.Model):
                 and deduction_ou
                 and invoice_ou != deduction_ou
             ):
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure deduction allocation
 Database ID: %s
 Problem: Invoice '%s' belongs to a different Operating Unit than this document
 Solution: Select an invoice from the same Operating Unit as this document
-""" % (
-                    record._description,
-                    record.id,
-                    record.customer_invoice_id.display_name,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        record.customer_invoice_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
