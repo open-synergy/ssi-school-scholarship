@@ -14,6 +14,21 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_school_scholarship_donation
+#: code:addons/ssi_school_scholarship_donation/models/school_scholarship_funding_source.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure Donation Fund\n"
+"Database ID: %s\n"
+"Problem: Donation Fund's Analytic Account does not match this Funding\n"
+"Source's Analytic Account\n"
+"Solution: Select a Donation Fund bound to the same Analytic Account as\n"
+"this Funding Source, or change this Funding Source's Analytic Account\n"
+"to match\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_donation
 #: model:ir.model.fields,help:ssi_school_scholarship_donation.field_school_scholarship_funding_source__donation_analytic_account_id
 msgid ""
 "Analytic account of Donation Fund, exposed here so this record can be "
