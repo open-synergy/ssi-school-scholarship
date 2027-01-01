@@ -136,19 +136,18 @@ class TestUiSchoolScholarshipAward(HttpSavepointCase):
                 "user_id": cls.user_admin.id,
             }
         )
-        # Advancing the fixture past its policy gate is Pre-Condition
-        # setup, not the behaviour under test: the tour asserts the
-        # award form, and it only needs an Admission already Open (so
+        # Advancing the fixture to Open is Pre-Condition setup: the
+        # tour only needs an Admission already Open (so
         # school_student_id exists and the Admission field's domain
-        # accepts it). Calling the transitions bare would fail on
-        # approve_ok, which one shared compute caches as False while
-        # action_confirm reads confirm_ok with state still Draft
-        # (odoo-development-unit-test, test-traps.md T-04). Same
-        # helper shape as ssi_school_scholarship_admission's own tour
-        # fixture.
-        bypass = cls.tour_admission.with_context(bypass_policy_check=True)
-        bypass.action_confirm()
-        bypass.action_approve_approval()
+        # accepts it). Both transitions run as admin, a member of the
+        # approval template's Validator group; superuser is inactive
+        # and is never counted as an approver. invalidate_cache()
+        # drops the approve_ok value cached as False while
+        # action_confirm read confirm_ok with state still Draft
+        # (odoo-development-unit-test, test-traps.md T-04).
+        cls.tour_admission.with_user(cls.user_admin).action_confirm()
+        cls.tour_admission.invalidate_cache()
+        cls.tour_admission.with_user(cls.user_admin).action_approve_approval()
 
         account_type_income = cls.env.ref("account.data_account_type_revenue")
         tour_journal = cls.env["account.journal"].create(
@@ -215,6 +214,18 @@ class TestUiSchoolScholarshipAward(HttpSavepointCase):
                 ],
             }
         )
+
+    def test_admission_fixture_approved(self):
+        """Check that the Admission fixture was approved by a real user.
+
+        The Admission must be Open and every approval line must be
+        approved by ``admin``, so no line stays pending.
+        """
+        self.assertEqual(self.tour_admission.state, "open")
+        approvals = self.tour_admission.approval_ids
+        self.assertTrue(approvals)
+        self.assertEqual(set(approvals.mapped("status")), {"approved"})
+        self.assertEqual(approvals.mapped("user_id"), self.user_admin)
 
     def test_create(self):
         """Run the create tour for an Admission-sourced
