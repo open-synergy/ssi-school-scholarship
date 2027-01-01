@@ -2,7 +2,8 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.osv import expression
 
 
 class SchoolScholarshipPaymentLink(models.Model):
@@ -60,3 +61,52 @@ class SchoolScholarshipPaymentLink(models.Model):
         "document's own Payable Move Line, once that reconciliation "
         "has been made outside this document.",
     )
+
+    def name_get(self):
+        """Name each link after its disbursement and its payment.
+
+        :return: list of ``(id, display_name)`` pairs
+        """
+        result = []
+        for record in self:
+            name = "%s - %s" % (
+                record.disbursement_id.name or "/",
+                record.payment_id.name or "/",
+            )
+            result.append((record.id, name))
+        return result
+
+    @api.model
+    def _name_search(
+        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search links by disbursement number or payment number.
+
+        Falls back to the default search for an empty ``name`` or a
+        negative operator.
+
+        :param name: text typed by the user
+        :param args: extra domain restricting the result
+        :param operator: domain operator applied to ``name``
+        :param limit: maximum number of records
+        :param name_get_uid: user used to check access rights
+        :return: ids of the matching links
+        """
+        if not name or operator in expression.NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            ("disbursement_id.name", operator, name),
+            ("payment_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args or []]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )

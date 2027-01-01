@@ -386,18 +386,23 @@ class SchoolScholarshipDisbursement(models.Model):
         """
         for record in self:
             if record.payable_account_id and not record.payable_account_id.reconcile:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure disbursement
 Database ID: %s
 Problem: Payable Account '%s' does not allow reconciliation
 Solution: Enable reconciliation on the Payable Account
-""" % (
-                    record._description,
-                    record.id,
-                    record.payable_account_id.display_name,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                        record.payable_account_id.display_name,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("payment_method", "bank_account_id")
     def _check_bank_account_required(self):
@@ -408,17 +413,22 @@ Solution: Enable reconciliation on the Payable Account
         """
         for record in self:
             if record.payment_method == "bank_transfer" and not record.bank_account_id:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure disbursement
 Database ID: %s
 Problem: Bank Account is empty while Payment Method is Bank Transfer
 Solution: Select a Bank Account, or set Payment Method to Cash
-""" % (
-                    record._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @api.constrains("date", "date_due")
     def _check_date_due(self):
@@ -429,17 +439,22 @@ Solution: Select a Bank Account, or set Payment Method to Cash
         """
         for record in self:
             if record.date and record.date_due and record.date_due < record.date:
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Document Type: %s
 Context: Configure disbursement
 Database ID: %s
 Problem: Date Due is earlier than Date
 Solution: Select a Date Due on or after Date
-""" % (
-                    record._description,
-                    record.id,
+"""
+                    )
+                    % (
+                        record._description,
+                        record.id,
+                    )
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     @ssi_decorator.post_open_action()
     def _10_create_accounting_entry(self):
@@ -511,18 +526,23 @@ Solution: Select a Date Due on or after Date
         self.ensure_one()
         precision = self.company_currency_id.decimal_places
         if not float_is_zero(self.amount_paid, precision_digits=precision):
-            error_message = """
+            error_message = (
+                _(
+                    """
 Document Type: %s
 Context: Cancel document
 Database ID: %s
 Problem: Document has already received payment
 Solution: Undo the reconciliation of the payment against this
 document's payable journal item before cancelling
-""" % (
-                self._description,
-                self.id,
+"""
+                )
+                % (
+                    self._description,
+                    self.id,
+                )
             )
-            raise UserError(_(error_message))
+            raise UserError(error_message)
 
     @ssi_decorator.post_cancel_action()
     def _10_delete_accounting_entry(self):
