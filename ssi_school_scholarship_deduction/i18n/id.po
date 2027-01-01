@@ -7,11 +7,12 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
-"Language-Team: \n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-school-"
+"scholarship-14/ssi_school_scholarship_deduction/id/>\n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: id\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: ssi_school_scholarship_deduction
@@ -68,6 +69,299 @@ msgstr ""
 "berstatus Terbuka\n"
 "Solusi: Konfirmasi dan setujui potongan tersebut sebelum menyelesaikan "
 "pendaftaran ini\n"
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/customer_invoice.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Force delete customer invoice\n"
+"Database ID: %s\n"
+"Problem: Invoice is referenced by scholarship deduction allocation '%s' of "
+"'%s'\n"
+"Solution: Remove the allocation from the scholarship deduction document "
+"first\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel deduction\n"
+"Database ID: %s\n"
+"Problem: A Line of this deduction is referenced by an enrollment's Revenue "
+"Recognition\n"
+"Solution: This deduction cannot be cancelled once its Revenue Recognition "
+"has posted\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel deduction\n"
+"Database ID: %s\n"
+"Problem: A Recognition document of this deduction is still in Done status\n"
+"Solution: Cancel every Done Recognition document of this deduction first\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction allocation\n"
+"Database ID: %s\n"
+"Problem: Amount Allocated %s exceeds the invoice's residual %s\n"
+"Solution: Lower the Amount Allocated to the invoice's own residual\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_allocation.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction allocation\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' is already allocated on this document\n"
+"Solution: Select an invoice not yet allocated on this document, or remove "
+"the duplicate line\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, fuzzy, python-format
+#| msgid ""
+#| "\n"
+#| "Context: Create due scholarship recognition\n"
+#| "Database ID: %s\n"
+#| "Problem: No Deduction is due for recognition as of the selected Date\n"
+#| "Solution: Pick a later Date, or check the deductions' own Recognition "
+#| "Date\n"
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction recognition\n"
+"Database ID: %s\n"
+"Problem: Deferred Account is empty while Recognition Method is Deferred\n"
+"Solution: Select a Deferred Account, or set Recognition Method back to "
+"Immediate\n"
+msgstr ""
+"\n"
+"Konteks: Membuat pengakuan beasiswa jatuh tempo\n"
+"ID Basis Data: %s\n"
+"Masalah: Tidak ada Potongan yang jatuh tempo untuk diakui per Tanggal yang "
+"dipilih\n"
+"Solusi: Pilih Tanggal yang lebih akhir, atau periksa Tanggal Pengakuan milik "
+"potongan itu sendiri\n"
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure deduction recognition\n"
+"Database ID: %s\n"
+"Problem: Deferred deduction but the allocated invoice recognizes revenue "
+"immediately\n"
+"Solution: Enable Allow Asymmetric Recognition on the Program, or keep Method "
+"Immediate\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_recognition.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure recognition amount\n"
+"Database ID: %s\n"
+"Problem: Total Done Recognition amount %s exceeds the deduction's own Amount "
+"Total %s\n"
+"Solution: Lower this document's own Amount so the total stays within Amount "
+"Total\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction_recognition.py:0
+#, fuzzy, python-format
+#| msgid ""
+#| "\n"
+#| "Context: Create due scholarship recognition\n"
+#| "Database ID: %s\n"
+#| "Problem: No Deduction is due for recognition as of the selected Date\n"
+#| "Solution: Pick a later Date, or check the deductions' own Recognition "
+#| "Date\n"
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure recognition date\n"
+"Database ID: %s\n"
+"Problem: Date %s is earlier than the deduction's own Date %s\n"
+"Solution: Select a Date on or after the deduction's own Date\n"
+msgstr ""
+"\n"
+"Konteks: Membuat pengakuan beasiswa jatuh tempo\n"
+"ID Basis Data: %s\n"
+"Masalah: Tidak ada Potongan yang jatuh tempo untuk diakui per Tanggal yang "
+"dipilih\n"
+"Solusi: Pilih Tanggal yang lebih akhir, atau periksa Tanggal Pengakuan milik "
+"potongan itu sendiri\n"
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_award.py:0
+#, fuzzy, python-format
+#| msgid ""
+#| "\n"
+#| "Context: Create due scholarship deduction\n"
+#| "Database ID: %s\n"
+#| "Problem: No Deduction document was created for the selected Award(s)\n"
+#| "Solution: Check that the period's invoice has already been issued\n"
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open create due deduction wizard\n"
+"Database ID: %s\n"
+"Problem: Document is not allowed to create deduction\n"
+"Solution: Check create deduction policy prerequisite\n"
+msgstr ""
+"\n"
+"Konteks: Membuat potongan beasiswa jatuh tempo\n"
+"ID Basis Data: %s\n"
+"Masalah: Tidak ada dokumen Potongan yang dibuat untuk Pemberian yang "
+"dipilih\n"
+"Solusi: Periksa apakah faktur periode tersebut sudah diterbitkan\n"
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Amount Allocated %s on invoice '%s' exceeds its residual %s\n"
+"Solution: Lower the Amount Allocated to the invoice's own residual\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Amount Allocated on invoice '%s' is %s instead of %s\n"
+"Solution: Allocate to each invoice exactly the total of the Lines of its "
+"Schedules\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Amount Unallocated is %s instead of zero\n"
+"Solution: Allocate the full Amount Total across the Allocation lines\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' Currency does not match this document's Currency\n"
+"Solution: Select an invoice in this document's Currency\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' Partner does not match this document's Partner\n"
+"Solution: Select an invoice billed to this document's Partner\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' Receivable Account does not match this document's own\n"
+"Solution: Select an invoice whose Receivable Account matches this document's "
+"own\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Invoice '%s' is not the origin invoice of any Schedule on this "
+"document\n"
+"Solution: Allocate only to the Customer Invoice of this document's "
+"Schedules\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Journal '%s' is of type Bank or Cash\n"
+"Solution: Select a journal that is not of type Bank or Cash\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Receivable Account '%s' does not allow reconciliation\n"
+"Solution: Enable reconciliation on the Receivable Account\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
+#: code:addons/ssi_school_scholarship_deduction/models/school_scholarship_deduction.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open deduction\n"
+"Database ID: %s\n"
+"Problem: Schedule '%s' has no Customer Invoice yet\n"
+"Solution: Issue the Customer Invoice of the Schedule's Payment Term first\n"
+msgstr ""
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_award_schedule__deduction_id
@@ -132,9 +426,14 @@ msgstr ""
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction__journal_id
+#, fuzzy
+#| msgid ""
+#| "Accounting journal in which the resulting accounting entry of this "
+#| "document will be posted."
 msgid ""
 "Accounting journal in which the resulting accounting entry of this document "
-"will be posted."
+"will be posted. Bank and Cash journals are not allowed, so a deduction never "
+"reads as a received payment."
 msgstr ""
 "Jurnal akuntansi tempat entri akuntansi hasil dokumen ini akan diposting."
 
@@ -836,6 +1135,13 @@ msgid "Free-form note about this recognition document."
 msgstr "Catatan bebas tentang dokumen pengakuan ini."
 
 #. module: ssi_school_scholarship_deduction
+#: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction__note
+msgid ""
+"Free-form note attached to the document, used for any additional remarks or "
+"information related to the transaction."
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction_line__funding_id
 msgid "Funding"
 msgstr "Pendanaan"
@@ -1085,11 +1391,6 @@ msgid "Need Validation"
 msgstr "Perlu Validasi"
 
 #. module: ssi_school_scholarship_deduction
-#: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_enrollment_fee_analysis__amount_net
-msgid "Net Cash"
-msgstr "Kas Bersih"
-
-#. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction__activity_date_deadline
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction_recognition__activity_date_deadline
 msgid "Next Activity Deadline"
@@ -1192,6 +1493,17 @@ msgid "Partner"
 msgstr "Mitra"
 
 #. module: ssi_school_scholarship_deduction
+#: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction__company_partner_id
+#: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction_recognition__company_partner_id
+msgid ""
+"Partner (res.partner) linked to the document's company\n"
+"\n"
+"* Automatically follows 'company_id.partner_id'.\n"
+"* Used for reporting/printing documents that require the company-level\n"
+"  partner instead of the responsible user's partner."
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields.selection,name:ssi_school_scholarship_deduction.selection__school_scholarship_deduction__recognition_state__pending
 msgid "Pending"
 msgstr "Tertunda"
@@ -1204,10 +1516,14 @@ msgstr "Templat Kebijakan"
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_scholarship
+#, fuzzy
+#| msgid ""
+#| "Portion of Realized Amount settled by scholarship deductions rather than "
+#| "an actual cash deposit. Excluded from Settled by Cash and from cash "
+#| "receipt reports."
 msgid ""
 "Portion of Realized Amount settled by scholarship deductions rather than an "
-"actual cash deposit. Excluded from Settled by Cash and from cash receipt "
-"reports."
+"actual cash deposit. Excluded from Settled Other Than Scholarship."
 msgstr ""
 "Bagian dari Jumlah Terealisasi yang diselesaikan oleh potongan beasiswa dan "
 "bukan oleh setoran tunai yang sebenarnya. Dikecualikan dari Diselesaikan "
@@ -1289,20 +1605,22 @@ msgstr "Rasio"
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_cash
 msgid ""
-"Realized Amount net of the portion settled by scholarship. Cash receipt "
-"reports must use this field instead of Realized Amount, or they overstate "
-"actual deposits on invoices partly or fully covered by a scholarship."
+"Realized Amount net of the portion settled by scholarship. This is not pure "
+"cash: it still includes fee waiver deductions and any other credit applied "
+"to the invoice."
 msgstr ""
-"Jumlah Terealisasi dikurangi bagian yang diselesaikan oleh beasiswa. Laporan "
-"penerimaan kas harus memakai bidang ini, bukan Jumlah Terealisasi, atau "
-"laporan akan melebihkan setoran aktual pada faktur yang sebagian atau "
-"seluruhnya ditanggung beasiswa."
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_enrollment_fee_analysis__amount_net
+#, fuzzy
+#| msgid ""
+#| "Realized Amount of the linked invoice net of the scholarship-settled "
+#| "portion -- the figure fee analysis reports should use as actual cash "
+#| "received."
 msgid ""
-"Realized Amount of the linked invoice net of the scholarship-settled portion "
-"-- the figure fee analysis reports should use as actual cash received."
+"Realized Amount of the linked invoice net of the scholarship-settled "
+"portion. This is not pure cash: it still includes fee waiver deductions and "
+"any other credit applied to the invoice."
 msgstr ""
 "Jumlah Terealisasi faktur terkait dikurangi bagian yang diselesaikan "
 "beasiswa -- angka yang harus dipakai laporan analisis biaya sebagai kas "
@@ -1316,6 +1634,13 @@ msgid ""
 msgstr ""
 "Jumlah Terealisasi faktur terkait, sebelum bagian yang diselesaikan beasiswa "
 "dipisahkan. Sama dengan ``amount_scholarship`` ditambah ``amount_net``."
+
+#. module: ssi_school_scholarship_deduction
+#: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_enrollment_fee_analysis__amount_net
+#, fuzzy
+#| msgid "Settled by Scholarship"
+msgid "Realized Net of Scholarship"
+msgstr "Diselesaikan dengan Beasiswa"
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_school_scholarship_deduction__schedule_ids
@@ -1631,8 +1956,10 @@ msgstr "Urutan"
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_cash
-msgid "Settled by Cash"
-msgstr "Diselesaikan dengan Kas"
+#, fuzzy
+#| msgid "Settled by Scholarship"
+msgid "Settled Other Than Scholarship"
+msgstr "Diselesaikan dengan Beasiswa"
 
 #. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,field_description:ssi_school_scholarship_deduction.field_customer_invoice__amount_settled_by_scholarship
@@ -1931,6 +2258,17 @@ msgid "Website communication history"
 msgstr "Riwayat komunikasi situs web"
 
 #. module: ssi_school_scholarship_deduction
+#: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction__state
+#: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction_recognition__state
+msgid ""
+"Workflow status of the document\n"
+"\n"
+"* 'draft' is the only base state provided by this mixin.\n"
+"* Other states (e.g. confirmed, done, cancel) are added by derivative mixin\n"
+"  modules (such as confirm/done/cancel mixins) via 'selection_add'."
+msgstr ""
+
+#. module: ssi_school_scholarship_deduction
 #: model:ir.model.fields,help:ssi_school_scholarship_deduction.field_school_scholarship_deduction__recognition_method
 msgid ""
 "``Deferred`` once Recognition Date falls after this document's own Date -- "
@@ -1961,3 +2299,19 @@ msgstr ""
 "``Pending`` sebelum Pengakuan mana pun Selesai, ``Partially Recognized`` "
 "selama Jumlah Diakui di bawah Jumlah Total, dan ``Recognized`` begitu "
 "mencapainya."
+
+#~ msgid "Net Cash"
+#~ msgstr "Kas Bersih"
+
+#~ msgid ""
+#~ "Realized Amount net of the portion settled by scholarship. Cash receipt "
+#~ "reports must use this field instead of Realized Amount, or they overstate "
+#~ "actual deposits on invoices partly or fully covered by a scholarship."
+#~ msgstr ""
+#~ "Jumlah Terealisasi dikurangi bagian yang diselesaikan oleh beasiswa. "
+#~ "Laporan penerimaan kas harus memakai bidang ini, bukan Jumlah "
+#~ "Terealisasi, atau laporan akan melebihkan setoran aktual pada faktur yang "
+#~ "sebagian atau seluruhnya ditanggung beasiswa."
+
+#~ msgid "Settled by Cash"
+#~ msgstr "Diselesaikan dengan Kas"

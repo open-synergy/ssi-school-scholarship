@@ -7,11 +7,12 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
-"Language-Team: \n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-school-"
+"scholarship-14/ssi_school_scholarship_disbursement/id/>\n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: id\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: ssi_school_scholarship_disbursement
@@ -31,6 +32,67 @@ msgstr ""
 "dipilih\n"
 "Solusi: Periksa apakah ada baris Jadwal Tunai yang jatuh tempo dalam periode "
 "yang dipilih\n"
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel document\n"
+"Database ID: %s\n"
+"Problem: Document has already received payment\n"
+"Solution: Undo the reconciliation of the payment against this\n"
+"document's payable journal item before cancelling\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure disbursement\n"
+"Database ID: %s\n"
+"Problem: Bank Account is empty while Payment Method is Bank Transfer\n"
+"Solution: Select a Bank Account, or set Payment Method to Cash\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure disbursement\n"
+"Database ID: %s\n"
+"Problem: Date Due is earlier than Date\n"
+"Solution: Select a Date Due on or after Date\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure disbursement\n"
+"Database ID: %s\n"
+"Problem: Payable Account '%s' does not allow reconciliation\n"
+"Solution: Enable reconciliation on the Payable Account\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open create due disbursement wizard\n"
+"Database ID: %s\n"
+"Problem: Document is not allowed to create disbursement\n"
+"Solution: Check create disbursement policy prerequisite\n"
+msgstr ""
 
 #. module: ssi_school_scholarship_disbursement
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_award_schedule__disbursement_id
@@ -583,6 +645,13 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Ikon Font Awesome, mis. fa-tasks"
 
 #. module: ssi_school_scholarship_disbursement
+#: model:ir.model.fields,help:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__note
+msgid ""
+"Free-form note attached to the document, used for any additional remarks or "
+"information related to the transaction."
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement_line__funding_id
 msgid "Funding"
 msgstr "Pendanaan"
@@ -667,12 +736,12 @@ msgstr "Item jurnal yang dibuat untuk baris ini setelah dokumen induk dibuka."
 #: model:ir.model.fields,help:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__payable_move_line_id
 msgid ""
 "Journal item on the Payable Account created together with ``move_id``. Its "
-"own residual drives Amount Paid and Amount Residual below, once an ``account."
-"payment`` is reconciled against it."
+"own residual drives Amount Paid and Amount Residual below, once an "
+"``account.payment`` is reconciled against it."
 msgstr ""
 "Item jurnal pada Akun Utang yang dibuat bersama ``move_id``. Sisanya sendiri "
-"menentukan Jumlah Dibayar dan Jumlah Sisa di bawah, setelah ``account."
-"payment`` direkonsiliasi terhadapnya."
+"menentukan Jumlah Dibayar dan Jumlah Sisa di bawah, setelah "
+"``account.payment`` direkonsiliasi terhadapnya."
 
 #. module: ssi_school_scholarship_disbursement
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_create_due_scholarship_disbursement____last_update
@@ -824,6 +893,16 @@ msgstr "Rekonsiliasi Parsial"
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__partner_id
 msgid "Partner"
 msgstr "Mitra"
+
+#. module: ssi_school_scholarship_disbursement
+#: model:ir.model.fields,help:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__company_partner_id
+msgid ""
+"Partner (res.partner) linked to the document's company\n"
+"\n"
+"* Automatically follows 'company_id.partner_id'.\n"
+"* Used for reporting/printing documents that require the company-level\n"
+"  partner instead of the responsible user's partner."
+msgstr ""
 
 #. module: ssi_school_scholarship_disbursement
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__payable_account_id
@@ -1251,3 +1330,13 @@ msgstr "Pesan Situs Web"
 #: model:ir.model.fields,help:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__website_message_ids
 msgid "Website communication history"
 msgstr "Riwayat komunikasi situs web"
+
+#. module: ssi_school_scholarship_disbursement
+#: model:ir.model.fields,help:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement__state
+msgid ""
+"Workflow status of the document\n"
+"\n"
+"* 'draft' is the only base state provided by this mixin.\n"
+"* Other states (e.g. confirmed, done, cancel) are added by derivative mixin\n"
+"  modules (such as confirm/done/cancel mixins) via 'selection_add'."
+msgstr ""
