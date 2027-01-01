@@ -7,12 +7,28 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
-"Language-Team: \n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-school-"
+"scholarship-14/ssi_school_scholarship_donation/id/>\n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: id\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: ssi_school_scholarship_donation
+#: code:addons/ssi_school_scholarship_donation/models/school_scholarship_funding_source.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure Donation Fund\n"
+"Database ID: %s\n"
+"Problem: Donation Fund's Analytic Account does not match this Funding\n"
+"Source's Analytic Account\n"
+"Solution: Select a Donation Fund bound to the same Analytic Account as\n"
+"this Funding Source, or change this Funding Source's Analytic Account\n"
+"to match\n"
+msgstr ""
 
 #. module: ssi_school_scholarship_donation
 #: model:ir.model.fields,help:ssi_school_scholarship_donation.field_school_scholarship_funding_source__donation_analytic_account_id
