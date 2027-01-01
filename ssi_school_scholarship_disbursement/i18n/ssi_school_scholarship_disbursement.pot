@@ -25,6 +25,67 @@ msgid ""
 msgstr ""
 
 #. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Cancel document\n"
+"Database ID: %s\n"
+"Problem: Document has already received payment\n"
+"Solution: Undo the reconciliation of the payment against this\n"
+"document's payable journal item before cancelling\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure disbursement\n"
+"Database ID: %s\n"
+"Problem: Bank Account is empty while Payment Method is Bank Transfer\n"
+"Solution: Select a Bank Account, or set Payment Method to Cash\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure disbursement\n"
+"Database ID: %s\n"
+"Problem: Date Due is earlier than Date\n"
+"Solution: Select a Date Due on or after Date\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_disbursement.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Configure disbursement\n"
+"Database ID: %s\n"
+"Problem: Payable Account '%s' does not allow reconciliation\n"
+"Solution: Enable reconciliation on the Payable Account\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
+#: code:addons/ssi_school_scholarship_disbursement/models/school_scholarship_award.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Open create due disbursement wizard\n"
+"Database ID: %s\n"
+"Problem: Document is not allowed to create disbursement\n"
+"Solution: Check create disbursement policy prerequisite\n"
+msgstr ""
+
+#. module: ssi_school_scholarship_disbursement
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_award_schedule__disbursement_id
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_disbursement_line__disbursement_id
 #: model:ir.model.fields,field_description:ssi_school_scholarship_disbursement.field_school_scholarship_payment_link__disbursement_id
